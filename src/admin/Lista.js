@@ -214,6 +214,7 @@ export default function Lista({ onLogout }) {
     if (s === "Vendido") return { txt: "Vendido", bg: "rgba(120,120,128,0.92)" };
     if (s === "Alugado") return { txt: "Alugado", bg: "rgba(120,120,128,0.92)" };
     if (im.status === "Aguardando finalização") return { txt: "Aguardando", bg: "rgba(217,119,6,0.92)" };
+    if (s === "Finalizado pelo proprietário") return { txt: "Finalizado (dono)", bg: "rgba(107,114,128,0.92)" };
     return { txt: s, bg: "rgba(120,120,128,0.92)" };
   };
 
