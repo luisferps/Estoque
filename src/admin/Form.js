@@ -650,6 +650,7 @@ export default function Form() {
     ];
     if (isVenda) base.push(["🏷️ Vendido", "Vendido", "#dc2626"]);
     if (isLocacao) base.push(["🔑 Alugado", "Alugado", "#7c3aed"]);
+    base.push(["🚪 Finalizado pelo proprietário", "Finalizado pelo proprietário", "#6b7280"]);
     return base;
   })();
   const exigeCanal = form.status === "Vendido" || form.status === "Alugado";
