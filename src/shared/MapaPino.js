@@ -172,7 +172,14 @@ export default function MapaPino({ latitude, longitude, onChange, enderecoBusca 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url }),
       });
-      const d = await r.json();
+      let d = await r.json();
+      if (!d.ok) {
+        try {
+          const r2 = await fetch(`${WA_AGENT_URL}/geo/resolver-lugar`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+          const d2 = await r2.json();
+          if (d2.ok) d = d2;
+        } catch {}
+      }
       if (d.ok && noBrasil(parseFloat(d.latitude), parseFloat(d.longitude))) {
         moverPino(parseFloat(d.latitude), parseFloat(d.longitude));
         setMsg("Pino posicionado pelo link ✓");
