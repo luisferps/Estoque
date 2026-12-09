@@ -272,6 +272,15 @@ export default function Detalhe() {
             </button>
             {section("Proprietário", <>
               <LinhaContato label="Nome" nome={im.nomeProprietario} telefone={im.telefoneProprietario} mostrarTelefone={true} />
+              {Array.isArray(im.documentosProprietario) && im.documentosProprietario.length > 0 && (
+                <div style={{ marginTop: 8 }}>
+                  {im.documentosProprietario.map((d, i) => (
+                    <div key={i} style={{ fontSize: 13, marginBottom: 4 }}>
+                      📎 <a href={d.url} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", wordBreak: "break-all" }}>{d.nome || "Documento do proprietário"}</a>
+                    </div>
+                  ))}
+                </div>
+              )}
             </>)}
           </>
         )
