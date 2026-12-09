@@ -196,8 +196,8 @@ export default function Detalhe() {
       {isLoc && (
         <div style={{ marginBottom: "1rem" }}>
           {row("Aluguel", formatBRL(im.valorAluguel))}
-          {row("Condomínio", formatBRL(im.valorCondominio))}
-          {row("IPTU", formatBRL(im.valorIPTU))}
+          {row("Condomínio", (formatBRL(im.valorCondominio) ? formatBRL(im.valorCondominio) + (im.condominioIncluso ? " (incluso no aluguel)" : "") : ""))}
+          {row("IPTU", (formatBRL(im.valorIPTU) ? formatBRL(im.valorIPTU) + (im.iptuIncluso ? " (incluso no aluguel)" : "") : ""))}
           {im.valorFinal && <p style={{ fontSize: 20, fontWeight: 500, color: "var(--primary)", margin: "8px 0" }}>Total locação: {formatBRL(im.valorFinal)}/mês</p>}
         </div>
       )}
