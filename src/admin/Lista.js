@@ -120,7 +120,7 @@ export default function Lista({ onLogout }) {
       && (!soMinhas || souDonoDe(im))
       // Imóveis PRONTOS: todos veem. "Aguardando finalização" (rascunho) só aparece pro
       // captador dele (que precisa finalizar) e pro diretor — não polui a lista dos outros.
-      && ((im.status !== "Aguardando finalização" && im.status !== "Não divulgar") || ehDiretor || souDonoDe(im))
+      && (im.status !== "Aguardando finalização" || ehDiretor || souDonoDe(im))
     );
     return ordenarImoveis(base, ordem);
   }, [imoveis, search, tipo, transacao, cidade, bairro, status, ordem, precoMin, precoMax, ehDiretor, soMinhas, souDonoDe, filtroCaptador, corretoresList]);
