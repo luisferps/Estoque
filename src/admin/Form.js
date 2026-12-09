@@ -293,7 +293,7 @@ export default function Form() {
     setDitando(true);
     rec.start();
   }
-  const valorFinalLoc = () => (parseFloat(form.valorAluguel) || 0) + (parseFloat(form.valorCondominio) || 0) + (parseFloat(form.valorIPTU) || 0) || "";
+  const valorFinalLoc = () => (parseFloat(form.valorAluguel) || 0) + (form.condominioIncluso ? 0 : (parseFloat(form.valorCondominio) || 0)) + (form.iptuIncluso ? 0 : (parseFloat(form.valorIPTU) || 0)) || "";
   const toggleCondicao = (c) =>
     setForm(p => ({ ...p, condicoes: p.condicoes?.includes(c) ? p.condicoes.filter(x => x !== c) : [...(p.condicoes || []), c] }));
   const toggleAnuncio = (canal) => {
@@ -1109,6 +1109,10 @@ export default function Form() {
             {inp("Aluguel (R$)", "valorAluguel", { type: "number" })}
             {inp("Condomínio (R$)", "valorCondominio", { type: "number" })}
             {inp("IPTU (R$)", "valorIPTU", { type: "number" })}
+          </div>
+          <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "2px 0 6px" }}>
+            {tog("Condomínio incluso no aluguel", "condominioIncluso")}
+            {tog("IPTU incluso no aluguel", "iptuIncluso")}
           </div>
           <p style={{ margin: "4px 0 12px", fontSize: 14, color: "var(--primary)", fontWeight: 500 }}>Total: {formatBRL(valorFinalLoc()) || "—"}</p>
         </>)}

@@ -321,8 +321,8 @@ export default function ImovelPublico() {
             const cond = parseFloat(im.valorCondominioMensal) || parseFloat(im.valorCondominio) || 0;
             const iptu = parseFloat(im.valorIPTU) || 0;
             const extras = [];
-            if (cond > 0) extras.push(["Condomínio", formatBRL(cond) + "/mês"]);
-            if (iptu > 0) extras.push(["IPTU", formatBRL(iptu) + (isVen ? "/mês" : "")]);
+            if (cond > 0) extras.push(["Condomínio", formatBRL(cond) + "/mês" + (im.condominioIncluso ? " (incluso)" : "")]);
+            if (iptu > 0) extras.push(["IPTU", formatBRL(iptu) + (isVen ? "/mês" : "") + (im.iptuIncluso ? " (incluso)" : "")]);
             if (!extras.length) return null;
             return (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 10, marginTop: 14 }}>

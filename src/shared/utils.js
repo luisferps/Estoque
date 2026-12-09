@@ -60,8 +60,11 @@ export function apareceNosPortais(im) {
   return v !== "Ocultar dos portais" && v !== "Ocultar de tudo";
 }
 
+// Total que o inquilino paga por mês. Condomínio/IPTU marcados como "incluso no aluguel" não somam de novo.
 export function totalLocacao(im) {
-  return (parseFloat(im?.valorAluguel) || 0) + (parseFloat(im?.valorCondominio) || 0) + (parseFloat(im?.valorIPTU) || 0);
+  return (parseFloat(im?.valorAluguel) || 0)
+    + (im?.condominioIncluso ? 0 : (parseFloat(im?.valorCondominio) || 0))
+    + (im?.iptuIncluso ? 0 : (parseFloat(im?.valorIPTU) || 0));
 }
 
 // ─── Código do imóvel (baseado no bairro/setor, com numeração) ───
@@ -224,12 +227,14 @@ export function gerarDescricao(form) {
     const c = parseFloat(form.valorCondominio) || 0;
     const ip = parseFloat(form.valorIPTU) || 0;
     if (a) linhas.push(`Aluguel: ${formatBRL(a)}`);
-    if (c) linhas.push(`Condomínio: ${formatBRL(c)}/mês`);
-    if (ip) linhas.push(`IPTU: ${formatBRL(ip)}/mês`);
-    // Total só faz sentido quando há mais de um componente (aluguel + condomínio e/ou IPTU).
-    // Se é só o aluguel, repetir o mesmo número como "total" fica redundante.
-    const total = a + c + ip;
-    if (total && (c || ip)) linhas.push(`Total locação: ${formatBRL(total)}/mês`);
+    if (c) linhas.push(`Condomínio: ${formatBRL(c)}/mês${form.condominioIncluso ? " (incluso no aluguel)" : ""}`);
+    else if (form.condominioIncluso) linhas.push("Condomínio incluso no aluguel");
+    if (ip) linhas.push(`IPTU: ${formatBRL(ip)}/mês${form.iptuIncluso ? " (incluso no aluguel)" : ""}`);
+    else if (form.iptuIncluso) linhas.push("IPTU incluso no aluguel");
+    // Total só faz sentido quando há algo a somar ao aluguel (condomínio e/ou IPTU que NÃO estão inclusos).
+    const cS = form.condominioIncluso ? 0 : c, ipS = form.iptuIncluso ? 0 : ip;
+    const total = a + cS + ipS;
+    if (total && (cS || ipS)) linhas.push(`Total locação: ${formatBRL(total)}/mês`);
   }
   // Preço sob consulta: sem valor de venda nem de aluguel preenchido.
   const _semVenda = !(ven && parseFloat(form.preco));
@@ -298,7 +303,7 @@ export function gerarPDF(imoveis, camposSel, titulo = "Lista de Imóveis") {
       </div>` : "";
 
     const row = (l, v) => v ? `<tr><td style="color:#888;font-size:11px;width:140px;padding:4px 8px">${l}</td><td style="font-size:12px;font-weight:600;padding:4px 8px">${v}</td></tr>` : "";
-    const total = (parseFloat(im.valorAluguel)||0)+(parseFloat(im.valorCondominio)||0)+(parseFloat(im.valorIPTU)||0);
+    const total = totalLocacao(im);
 
     return `
       <div style="font-family:Arial,sans-serif;max-width:700px;margin:0 auto;padding:20px">
@@ -363,7 +368,7 @@ export function gerarPDF(imoveis, camposSel, titulo = "Lista de Imóveis") {
   const tabelaHtml = () => {
     const has = k => camposSel.includes(k);
     const rows = imoveis.map(im => {
-      const total = (parseFloat(im.valorAluguel)||0)+(parseFloat(im.valorCondominio)||0)+(parseFloat(im.valorIPTU)||0);
+      const total = totalLocacao(im);
       return `<tr>
         ${has("tipo") ? `<td>${im.tipo||""} / ${im.transacao||""}</td>` : ""}
         ${has("status") ? `<td>${im.status||"Disponível"}</td>` : ""}
