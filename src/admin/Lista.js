@@ -120,7 +120,7 @@ export default function Lista({ onLogout }) {
       && (!soMinhas || souDonoDe(im))
       // Imóveis PRONTOS: todos veem. "Aguardando finalização" (rascunho) só aparece pro
       // captador dele (que precisa finalizar) e pro diretor — não polui a lista dos outros.
-      && (im.status !== "Aguardando finalização" || ehDiretor || souDonoDe(im))
+      && ((im.status !== "Aguardando finalização" && im.status !== "Não divulgar") || ehDiretor || souDonoDe(im))
     );
     return ordenarImoveis(base, ordem);
   }, [imoveis, search, tipo, transacao, cidade, bairro, status, ordem, precoMin, precoMax, ehDiretor, soMinhas, souDonoDe, filtroCaptador, corretoresList]);
@@ -215,6 +215,7 @@ export default function Lista({ onLogout }) {
     if (s === "Alugado") return { txt: "Alugado", bg: "rgba(120,120,128,0.92)" };
     if (im.status === "Aguardando finalização") return { txt: "Aguardando", bg: "rgba(217,119,6,0.92)" };
     if (s === "Finalizado pelo proprietário") return { txt: "Finalizado (dono)", bg: "rgba(107,114,128,0.92)" };
+    if (s === "Não divulgar") return { txt: "Não divulgar", bg: "rgba(109,40,217,0.92)" };
     return { txt: s, bg: "rgba(120,120,128,0.92)" };
   };
 

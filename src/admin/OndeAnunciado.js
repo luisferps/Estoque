@@ -20,7 +20,7 @@ const CANAIS_TABELA = [
   { nome: "Marketplace Facebook", abrev: "MktFace", auto: false },
 ];
 
-const STATUS_OPCOES = ["Disponível", "Reservado", "Vendido", "Aguardando finalização", "Finalizado pelo proprietário"];
+const STATUS_OPCOES = ["Disponível", "Reservado", "Vendido", "Aguardando finalização", "Finalizado pelo proprietário", "Não divulgar"];
 
 export default function OndeAnunciado({ embutido = false }) {
   const navigate = useNavigate();
