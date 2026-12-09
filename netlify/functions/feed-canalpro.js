@@ -344,7 +344,10 @@ function buildListing(imovel, tiposCentral) {
     if (preco > 0) listPriceTag = `<ListPrice currency="BRL">${preco}</ListPrice>`;
   }
   if (isLocacao) {
-    const aluguel = toInt(imovel.valorAluguel);
+    // (Luis 09/12 18h03) incluso no aluguel: pro portal vai separado — aluguel sem o condomínio/IPTU inclusos, e eles nos campos próprios
+    const aluguelCheio = toInt(imovel.valorAluguel);
+    const tira = (imovel.condominioIncluso ? toInt(imovel.valorCondominio) : 0) + (imovel.iptuIncluso ? toInt(imovel.valorIPTU) : 0);
+    const aluguel = aluguelCheio - tira > 0 ? aluguelCheio - tira : aluguelCheio;
     if (aluguel > 0) rentalPriceTag = `<RentalPrice currency="BRL" period="Monthly">${aluguel}</RentalPrice>`;
   }
   if (!listPriceTag && !rentalPriceTag) {
