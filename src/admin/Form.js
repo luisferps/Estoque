@@ -889,6 +889,17 @@ export default function Form() {
       {id && !hydrated && (
         <p style={{ textAlign: "center", color: "var(--text-muted)", padding: "2rem 0" }}>Carregando dados do imóvel...</p>
       )}
+      {id && hydrated && Array.isArray(form.pendenciasAnunciador) && form.pendenciasAnunciador.length > 0 && (
+        <div style={{ background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 12, padding: "14px 16px", marginBottom: 18 }}>
+          <b style={{ fontSize: 14, color: "#92400e" }}>🗂️ Pendências do Anunciador ({form.pendenciasAnunciador.length})</b>
+          <ul style={{ margin: "8px 0 0", paddingLeft: 20, fontSize: 13.5, color: "#78350f", lineHeight: 1.6 }}>
+            {form.pendenciasAnunciador.map((p, i) => <li key={i}>{String(p)}</li>)}
+          </ul>
+          {form.anunciadorConferidoEm && (
+            <div style={{ marginTop: 6, fontSize: 12, color: "#a16207" }}>Conferido em {new Date(form.anunciadorConferidoEm).toLocaleString("pt-BR")} — a lista se atualiza sozinha depois que você completar.</div>
+          )}
+        </div>
+      )}
       {(!id || hydrated) && (<div style={{ display: "flex", gap: 24, alignItems: "flex-start", flexWrap: "wrap" }}>
       <div style={{ flex: "1 1 600px", minWidth: 0 }}>
 
