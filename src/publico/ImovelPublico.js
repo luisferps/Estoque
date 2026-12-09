@@ -310,7 +310,7 @@ export default function ImovelPublico() {
           {isLoc && parseFloat(im.valorAluguel) > 0 && (
             <p style={{ margin: isVen ? "10px 0 0" : 0, fontSize: 24, fontWeight: 800, color: "var(--primary-dark)" }}>
               {formatBRL(im.valorAluguel)}<span style={{ fontSize: 14, fontWeight: 500 }}>/mês</span>
-              <span style={{ fontSize: 12.5, fontWeight: 500, marginLeft: 10, opacity: 0.75 }}>de aluguel</span>
+              <span style={{ fontSize: 12.5, fontWeight: 500, marginLeft: 10, opacity: 0.75 }}>de aluguel{(im.condominioIncluso || im.iptuIncluso) ? " (" + [im.condominioIncluso && "condomínio", im.iptuIncluso && "IPTU"].filter(Boolean).join(" e ") + " incluso" + (im.condominioIncluso && im.iptuIncluso ? "s" : "") + ")" : ""}</span>
             </p>
           )}
           {!(isVen && im.preco) && !(isLoc && parseFloat(im.valorAluguel) > 0) && (
@@ -321,8 +321,8 @@ export default function ImovelPublico() {
             const cond = parseFloat(im.valorCondominioMensal) || parseFloat(im.valorCondominio) || 0;
             const iptu = parseFloat(im.valorIPTU) || 0;
             const extras = [];
-            if (cond > 0) extras.push(["Condomínio", formatBRL(cond) + "/mês" + (im.condominioIncluso ? " (incluso)" : "")]);
-            if (iptu > 0) extras.push(["IPTU", formatBRL(iptu) + (isVen ? "/mês" : "") + (im.iptuIncluso ? " (incluso)" : "")]);
+            if (cond > 0 && !(isLoc && im.condominioIncluso)) extras.push(["Condomínio", formatBRL(cond) + "/mês"]);
+            if (iptu > 0 && !(isLoc && im.iptuIncluso)) extras.push(["IPTU", formatBRL(iptu) + (isVen ? "/mês" : "")]);
             if (!extras.length) return null;
             return (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 10, marginTop: 14 }}>

@@ -8,8 +8,7 @@ import { useImoveis, useTipos } from "../shared/hooks";
 import { useUserRole, usuarioSSO, ehDiretorEfetivo, perfilSSO, cpfSSO } from "../shared/userRole";
 import {
   formatBRL, formatTel, gerarDescricao, uploadToCloudinary, buscarCEP,
-  ehTerreno, ehConstrucao, tipoEhLotePorNome, geocodificarEndereco, gerarCodigoImovel, reservarCodigoImovel
-} from "../shared/utils";
+  ehTerreno, ehConstrucao, tipoEhLotePorNome, geocodificarEndereco, gerarCodigoImovel, reservarCodigoImovel, aluguelSemInclusos } from "../shared/utils";
 import { btnPrimary } from "../shared/styles";
 import { LOGO_URL } from "../constants";
 import FotosGrid from "../shared/FotosGrid";
@@ -1114,6 +1113,11 @@ export default function Form() {
             {tog("Condomínio incluso no aluguel", "condominioIncluso")}
             {tog("IPTU incluso no aluguel", "iptuIncluso")}
           </div>
+          {(form.condominioIncluso || form.iptuIncluso) && (
+            <p style={{ margin: "0 0 6px", fontSize: 12.5, color: "var(--text-soft)" }}>
+              Com algo incluso, o "Aluguel" é o valor cheio que o inquilino paga (ex.: 6.500). Pros portais vai separado: aluguel {formatBRL(aluguelSemInclusos(form))} + o que está incluso.
+            </p>
+          )}
           <p style={{ margin: "4px 0 12px", fontSize: 14, color: "var(--primary)", fontWeight: 500 }}>Total: {formatBRL(valorFinalLoc()) || "—"}</p>
         </>)}
 

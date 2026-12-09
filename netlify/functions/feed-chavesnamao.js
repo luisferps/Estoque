@@ -149,17 +149,18 @@ function buildImovel(imovel, tiposCentral) {
   const carac = caracteristicasImovel(imovel);
   const descritivo = expandirDescricao(descritivoBase);
 
-  // Transação e valores
+  // Transação e valores — (Luis 09/12 18h03) incluso no aluguel: pro portal vai o aluguel sem o condomínio/IPTU inclusos (eles vão nos campos próprios)
+  const aluguelPortal = im => { const a = toFloat(im.valorAluguel); const t = (im.condominioIncluso ? toFloat(im.valorCondominio) : 0) + (im.iptuIncluso ? toFloat(im.valorIPTU) : 0); return a - t > 0 ? a - t : a; };
   const trans = transacoes(imovel.transacao);
   let valorPrincipal = 0;
   let valorLocacao = 0;
   if (trans.principal === "V") {
     valorPrincipal = toFloat(imovel.preco) || toFloat(imovel.valorFinal);
     if (trans.secundaria === "L") {
-      valorLocacao = toFloat(imovel.valorAluguel);
+      valorLocacao = aluguelPortal(imovel);
     }
   } else {
-    valorPrincipal = toFloat(imovel.valorAluguel);
+    valorPrincipal = aluguelPortal(imovel);
   }
   if (valorPrincipal === 0) {
     console.log(`[ChavesNaMao] Pulado ${id}: sem valor`);

@@ -60,7 +60,18 @@ export function apareceNosPortais(im) {
   return v !== "Ocultar dos portais" && v !== "Ocultar de tudo";
 }
 
-// Total que o inquilino paga por mês. Condomínio/IPTU marcados como "incluso no aluguel" não somam de novo.
+// Total que o inquilino paga por mês. Regra do Luis (09/12 18h03): quando condomínio/IPTU estão inclusos,
+// o "Aluguel" cadastrado já é o valor com eles (ex.: 6.500 = 5.000 + 1.000 de condomínio + 500 de IPTU);
+// o que está incluso não soma de novo. Pros portais vai separado (ver aluguelSemInclusos).
+export function aluguelSemInclusos(im) {
+  const a = parseFloat(im?.valorAluguel) || 0;
+  const tira = (im?.condominioIncluso ? (parseFloat(im?.valorCondominio) || 0) : 0) + (im?.iptuIncluso ? (parseFloat(im?.valorIPTU) || 0) : 0);
+  return a - tira > 0 ? a - tira : a;
+}
+export function textoInclusos(im) {
+  const i = [im?.condominioIncluso && "condomínio", im?.iptuIncluso && "IPTU"].filter(Boolean);
+  return i.length ? "já incluso " + i.join(" e ") : "";
+}
 export function totalLocacao(im) {
   return (parseFloat(im?.valorAluguel) || 0)
     + (im?.condominioIncluso ? 0 : (parseFloat(im?.valorCondominio) || 0))
@@ -226,11 +237,11 @@ export function gerarDescricao(form) {
     const a = parseFloat(form.valorAluguel) || 0;
     const c = parseFloat(form.valorCondominio) || 0;
     const ip = parseFloat(form.valorIPTU) || 0;
-    if (a) linhas.push(`Aluguel: ${formatBRL(a)}`);
-    if (c) linhas.push(`Condomínio: ${formatBRL(c)}/mês${form.condominioIncluso ? " (incluso no aluguel)" : ""}`);
-    else if (form.condominioIncluso) linhas.push("Condomínio incluso no aluguel");
-    if (ip) linhas.push(`IPTU: ${formatBRL(ip)}/mês${form.iptuIncluso ? " (incluso no aluguel)" : ""}`);
-    else if (form.iptuIncluso) linhas.push("IPTU incluso no aluguel");
+    // (Luis 09/12 18h03) incluso: "Aluguel: R$ 6.500 (já incluso condomínio e IPTU)" — o que está incluso não aparece separado
+    const inc = textoInclusos(form);
+    if (a) linhas.push(`Aluguel: ${formatBRL(a)}${inc ? ` (${inc})` : ""}`);
+    if (c && !form.condominioIncluso) linhas.push(`Condomínio: ${formatBRL(c)}/mês`);
+    if (ip && !form.iptuIncluso) linhas.push(`IPTU: ${formatBRL(ip)}/mês`);
     // Total só faz sentido quando há algo a somar ao aluguel (condomínio e/ou IPTU que NÃO estão inclusos).
     const cS = form.condominioIncluso ? 0 : c, ipS = form.iptuIncluso ? 0 : ip;
     const total = a + cS + ipS;
