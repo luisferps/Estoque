@@ -204,7 +204,7 @@ export function gerarDescricao(form) {
     if (form.muro) linhas.push("- Murado");
     if (form.esquina) linhas.push("- Esquina");
   }
-  if (form.condominio && form.nomeCondominio) linhas.push(`- Condomínio: ${form.nomeCondominio}`);
+  if (form.condominio && form.nomeCondominio) linhas.push(/^\s*(condom[íi]nio|cond\.)/i.test(form.nomeCondominio) ? `- ${form.nomeCondominio}` : `- Condomínio: ${form.nomeCondominio}`); // (Luis 09/12) não repetir "Condomínio"
   if (form.estadoImovel === "Imóvel Novo") linhas.push(`- ${form.estadoImovel}`);
   // Redondezas: o que tem por perto (cada linha vira um tópico).
   if (form.redondezas) {
