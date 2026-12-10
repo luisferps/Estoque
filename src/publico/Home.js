@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { useImoveis, useTipos } from "../shared/hooks";
+import { useImoveisPublicos, useTipos } from "../shared/hooks";
 import { matchTransacao, ordenarImoveis, statusDoImovel, descricaoPronta, linkLocalizacao, fotoThumbUrl, copiarTexto } from "../shared/utils";
 import { EMPRESA, ORDENACOES, LOGO_URL } from "../constants";
 
@@ -100,7 +100,7 @@ function CardImovel({ im, onClick, onWhats, onShare, shareOpen, onCopiar, copiad
 
 export default function Home() {
   const navigate = useNavigate();
-  const { imoveis, loading } = useImoveis();
+  const { imoveis, loading } = useImoveisPublicos();
   const { tipos } = useTipos();
 
   const [search, setSearch] = useState("");

@@ -69,6 +69,60 @@ export function useImoveis() {
   return { imoveis: dados, loading: !carregado };
 }
 
+// ─── Imóveis para as páginas PÚBLICAS (site, imóvel, galeria) — 10/12/2026 ───
+// O site lia a coleção inteira do Firestore a cada visitante (uma leitura por imóvel),
+// o que estourava a cota grátis. Agora as páginas públicas pegam a lista pronta do servidor
+// (espelho do Estoque, sem dados do proprietário). Se o servidor falhar, volta pro Firestore como antes.
+const API_PUBLICO = "https://agentes-de-whatsapp-production.up.railway.app/estoque/publico/imoveis";
+let publicoCache = null;
+let publicoPromessa = null;
+function carregarPublico() {
+  if (publicoCache) return Promise.resolve(publicoCache);
+  if (!publicoPromessa) {
+    publicoPromessa = fetch(API_PUBLICO)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("servidor " + r.status))))
+      .then((j) => {
+        if (!j || !Array.isArray(j.imoveis) || !j.imoveis.length) throw new Error("lista vazia");
+        publicoCache = j.imoveis;
+        return publicoCache;
+      })
+      .catch((e) => {
+        publicoPromessa = null;
+        throw e;
+      });
+  }
+  return publicoPromessa;
+}
+
+export function useImoveisPublicos() {
+  const [estado, setEstado] = useState(() =>
+    publicoCache ? { imoveis: publicoCache, loading: false } : { imoveis: [], loading: true }
+  );
+  useEffect(() => {
+    let ativo = true;
+    let desligar = null;
+    if (publicoCache) return undefined;
+    carregarPublico()
+      .then((lista) => {
+        if (ativo) setEstado({ imoveis: lista, loading: false });
+      })
+      .catch(() => {
+        if (!ativo) return;
+        desligar = fonteImoveis.inscrever(() => {
+          const e = fonteImoveis.estado();
+          if (ativo) setEstado({ imoveis: e.dados, loading: !e.carregado });
+        });
+        const e = fonteImoveis.estado();
+        if (e.carregado) setEstado({ imoveis: e.dados, loading: false });
+      });
+    return () => {
+      ativo = false;
+      if (desligar) desligar();
+    };
+  }, []);
+  return estado;
+}
+
 // ─── Hook que retorna o usuário autenticado (Firebase Auth) ───
 export function useAuthUser() {
   const [user, setUser] = useState(null);
