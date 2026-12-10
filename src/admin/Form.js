@@ -891,7 +891,7 @@ export default function Form() {
       )}
       {id && hydrated && Array.isArray(form.pendenciasAnunciador) && form.pendenciasAnunciador.length > 0 && (
         <div style={{ background: "#fffbeb", border: "1px solid #fcd34d", borderRadius: 12, padding: "14px 16px", marginBottom: 18 }}>
-          <b style={{ fontSize: 14, color: "#92400e" }}>🗂️ Pendências do Anunciador ({form.pendenciasAnunciador.length})</b>
+          <b style={{ fontSize: 14, color: "#92400e" }}>🗂️ Pendências do Divulgador ({form.pendenciasAnunciador.length})</b>
           <ul style={{ margin: "8px 0 0", paddingLeft: 20, fontSize: 13.5, color: "#78350f", lineHeight: 1.6 }}>
             {form.pendenciasAnunciador.map((p, i) => <li key={i}>{String(p)}</li>)}
           </ul>
