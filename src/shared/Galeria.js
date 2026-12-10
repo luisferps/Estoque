@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useImoveis } from "./hooks";
+import { useImoveisPublicos } from "./hooks";
 import { downloadFotos } from "./utils";
 import Lightbox from "./Lightbox";
 
 export default function Galeria({ id }) {
-  const { imoveis } = useImoveis();
+  const { imoveis } = useImoveisPublicos();
   const [lb, setLb] = useState(null);
   const [baixando, setBaixando] = useState(false);
   const im = imoveis.find(i => i.id === id);

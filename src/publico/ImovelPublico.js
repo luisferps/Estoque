@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { useImoveis } from "../shared/hooks";
+import { useImoveisPublicos } from "../shared/hooks";
 import { RODAPE, EMPRESA, LOGO_URL } from "../constants";
 import {
   formatBRL, isLote, isLocacao, isVenda, statusDoImovel, apareceNoSite, temRodape, descricaoPronta, linkLocalizacao, copiarTexto } from "../shared/utils";
@@ -57,7 +57,7 @@ function CompartilharPopup({ im, onCopiarTexto, copiado, onClose }) {
 export default function ImovelPublico() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { imoveis, loading } = useImoveis();
+  const { imoveis, loading } = useImoveisPublicos();
   // Acha o imóvel pelo id do Firebase OU pelo código.
   const alvo = (() => { try { return decodeURIComponent(id || ""); } catch { return id || ""; } })();
   const alvoNorm = normCod(alvo);
