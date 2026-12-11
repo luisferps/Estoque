@@ -10,7 +10,7 @@ import {
   formatBRL, formatTel, gerarDescricao, uploadToCloudinary, buscarCEP,
   ehTerreno, ehConstrucao, tipoEhLotePorNome, geocodificarEndereco, gerarCodigoImovel, reservarCodigoImovel, aluguelSemInclusos } from "../shared/utils";
 import { btnPrimary } from "../shared/styles";
-import { LOGO_URL } from "../constants";
+import { LOGO_URL, CLOUDINARY_CLOUD, CLOUDINARY_PRESET } from "../constants";
 import FotosGrid from "../shared/FotosGrid";
 import MapaPino from "../shared/MapaPino";
 import PreviaQualidade from "./PreviaQualidade";
@@ -1159,6 +1159,29 @@ export default function Form() {
               <p style={{ margin: "4px 0 0", fontSize: 14, color: "var(--primary)", fontWeight: 500 }}>
                 Valor total (ágio + saldo): {formatBRL((parseFloat(form.preco) || 0) + (parseFloat(form.agioSaldoDevedor) || 0)) || "—"}
               </p>
+              <p style={{ margin: "12px 0 6px", fontSize: 12, color: "var(--text-muted, #666)" }}>Extrato e documentos do proprietário (internos — nunca no anúncio; antes de mandar pra comprador, tarjar CPF e endereço):</p>
+              {(Array.isArray(form.documentosProprietario) ? form.documentosProprietario : []).map((d, i) => (
+                <div key={(d && d.url) || i} style={{ fontSize: 13, marginBottom: 4, display: "flex", gap: 8, alignItems: "center" }}>
+                  <span>📎</span><a href={d && d.url} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", wordBreak: "break-all", flex: 1 }}>{(d && d.nome) || "Documento"}</a>
+                  <button type="button" onClick={() => { if (window.confirm("Tirar este documento do cadastro?")) sf("documentosProprietario", form.documentosProprietario.filter((_, j) => j !== i)); }} style={{ border: "none", background: "none", color: "#b91c1c", cursor: "pointer", fontSize: 13 }}>tirar</button>
+                </div>
+              ))}
+              <label style={{ display: "inline-block", marginTop: 6, fontSize: 13, color: "var(--primary)", cursor: "pointer" }}>
+                + Anexar extrato/documento (PDF ou foto)
+                <input type="file" accept="application/pdf,image/*" style={{ display: "none" }} onChange={async e => {
+                  const file = e.target.files && e.target.files[0]; e.target.value = ""; if (!file) return;
+                  try {
+                    const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_PRESET);
+                    const tipo = /pdf/i.test(file.type) ? "raw" : "image";
+                    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/${tipo}/upload`, { method: "POST", body: fd });
+                    const data = await res.json(); if (!data.secure_url) throw new Error("falha no envio");
+                    const ehExtrato = window.confirm("É o EXTRATO do financiamento? (OK = extrato: substitui o extrato anterior)");
+                    const nome = (ehExtrato ? "Extrato — " : "Documento — ") + new Date().toLocaleDateString("pt-BR") + " (" + file.name + ")";
+                    const atuais = Array.isArray(form.documentosProprietario) ? form.documentosProprietario : [];
+                    sf("documentosProprietario", [{ nome, url: data.secure_url, em: new Date().toISOString() }, ...atuais.filter(a => !(ehExtrato && /^extrato/i.test(String((a && a.nome) || ""))))]);
+                  } catch (err) { alert("Não consegui anexar: " + err.message); }
+                }} />
+              </label>
             </div>
           )}
         </>)}
