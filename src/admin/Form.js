@@ -1213,6 +1213,10 @@ export default function Form() {
 
       {section("Proprietário (visível só para admin) *", <>
         <div style={grid2}>{inp("Nome", "nomeProprietario")}{inpTel("Telefone *", "telefoneProprietario", telProprietarioIntl, setTelProprietarioIntl)}</div>
+        <label style={{ fontSize: 12, color: "var(--text-muted)", display: "block", margin: "10px 0 4px" }}>Outros contatos do dono (até 3 — outro número dele, esposa, filho). Valem como o dono para os agentes.</label>
+        <div style={grid2}>{[0, 1, 2].map(n => { const l = form.contatosSecundarios || []; const c = l[n]; return (
+          <input key={n} value={(c && (c.telefone || c)) || ""} placeholder={"Contato " + (n + 1)} style={inputBase}
+            onChange={e => { const v = e.target.value; const nl = [0, 1, 2].map(k => k === n ? (v ? { ...(typeof l[k] === "object" ? l[k] : {}), telefone: v, por: (l[k] && l[k].por) || "Estoque", quando: (l[k] && l[k].quando) || new Date().toISOString() } : null) : (l[k] || null)); sf("contatosSecundarios", nl.filter(Boolean)); }} />); })}</div>
       </>)}
 
       {section("Captador(es) *", <>

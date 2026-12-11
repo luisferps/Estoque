@@ -273,6 +273,11 @@ export default function Detalhe() {
             </button>
             {section("Proprietário", <>
               <LinhaContato label="Nome" nome={im.nomeProprietario} telefone={im.telefoneProprietario} mostrarTelefone={true} />
+              {(im.contatosSecundarios || []).map((c, i) => <LinhaContato key={"cs" + i} label={"Outro contato " + (i + 1)} nome="" telefone={(c && (c.telefone || c)) || ""} mostrarTelefone={true} />)}
+              {im.aceiteDono && im.aceiteDono.texto && (
+                <div style={{ fontSize: 12, color: "var(--text-soft)", marginTop: 8 }}>✅ Aceite do dono ({String(im.aceiteDono.em || "").slice(0, 10).split("-").reverse().join("/")}): "{im.aceiteDono.texto}"</div>
+              )}
+              {im.vaiComprarOutro && <div style={{ fontSize: 12, color: "var(--text-soft)", marginTop: 4 }}>🔁 Disse que vai comprar outro imóvel depois de vender.</div>}
               {Array.isArray(im.documentosProprietario) && im.documentosProprietario.length > 0 && (
                 <div style={{ marginTop: 8 }}>
                   {im.documentosProprietario.map((d, i) => (
