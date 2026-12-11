@@ -1155,7 +1155,6 @@ export default function Form() {
                 <div style={{ flex: "1 1 160px" }}>{inp("Juros", "agioJuros")}</div>
                 <div style={{ flex: "1 1 160px" }}>{inp("Correção (índice)", "agioCorrecao")}</div>
                 <div style={{ flex: "1 1 160px" }}>{inp("Valor já pago (R$)", "agioValorPago", { type: "number" })}</div>
-                <div style={{ flex: "1 1 160px" }}>{inp("Valor total do contrato (R$)", "agioValorContrato", { type: "number" })}</div>
               </div>
               <p style={{ margin: "4px 0 0", fontSize: 14, color: "var(--primary)", fontWeight: 500 }}>
                 Valor total (ágio + saldo): {formatBRL((parseFloat(form.preco) || 0) + (parseFloat(form.agioSaldoDevedor) || 0)) || "—"}
