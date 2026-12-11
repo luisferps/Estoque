@@ -103,7 +103,7 @@ export const emptyForm = {
   id: null, titulo: "", tipo: "Casa", transacao: "Venda", estadoImovel: "Imóvel Novo",
   status: "Aguardando finalização", visibilidade: "Site e portais", foraRodizio: false, canalVenda: "",
   preco: "", descricao: "", extras: "", mapsLink: "",
-  cep: "", cidade: "", bairro: "", endereco: "", estado: "", asfalto: false, agua: false, esgoto: false,
+  cep: "", cidade: "", bairro: "", endereco: "", estado: "", asfalto: null, agua: false, esgoto: false, // (Luis 11/12 08h42) asfalto sem resposta = não sabe (não escreve "Não tem asfalto")
   latitude: "", longitude: "",
   metragem: "", metragemTotal: "", nomeProprietario: "", telefoneProprietario: "",
   nomeCaptador: "", telefoneCaptador: "", captadorUid: "", captadorEmail: "", captadores_ids: [], captadores_detalhes: [], condominio: false, nomeCondominio: "", valorCondominioMensal: "",
