@@ -334,6 +334,6 @@ const tag = (variant) => ({
   borderRadius: 6, padding: "3px 10px"
 });
 
-const STATUS_BG = { "Disponível": "#d4edda", "Reservado": "#fff3cd", "Vendido": "#f8d7da", "Alugado": "#d1ecf1", "Finalizado pelo proprietário": "#e5e7eb", "Não divulgar": "#ede9fe" };
-const STATUS_FG = { "Disponível": "#155724", "Reservado": "#856404", "Vendido": "#721c24", "Alugado": "#0c5460", "Finalizado pelo proprietário": "#374151", "Não divulgar": "#5b21b6" };
+const STATUS_BG = { "Disponível": "#d4edda", "Reservado": "#fff3cd", "Vendido": "#f8d7da", "Alugado": "#d1ecf1", "Finalizado pelo proprietário": "#e5e7eb", "Não divulgar": "#ede9fe", "Sem fotos": "#e2e8f0" };
+const STATUS_FG = { "Disponível": "#155724", "Reservado": "#856404", "Vendido": "#721c24", "Alugado": "#0c5460", "Finalizado pelo proprietário": "#374151", "Não divulgar": "#5b21b6", "Sem fotos": "#334155" };
 const backBtn = { display: "flex", alignItems: "center", gap: 6, background: "none", border: "none", fontSize: 15, cursor: "pointer", color: "var(--primary)", fontWeight: 500, padding: 0 };
