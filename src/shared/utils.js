@@ -187,7 +187,7 @@ export function gerarDescricao(form) {
   if (form.metragemTotal) linhas.push(`- ${form.metragemTotal} m² de terreno`);
   // medidas/dimensões do lote logo abaixo da metragem
   if (form.retangular && form.frente && form.laterais) linhas.push(`- ${form.frente}x${form.laterais} m`);
-  else if (form.medidas) linhas.push(`- ${form.medidas}`);
+  else if (form.medidas && !/\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(form.medidas)) linhas.push(`- ${form.medidas}`); // (11/12) quadra/lote é endereço: nunca no anúncio
   const q = parseInt(form.quartos) || 0;
   const s = parseInt(form.suites) || 0;
   const g = parseInt(form.garagens) || 0;
@@ -213,7 +213,11 @@ export function gerarDescricao(form) {
   if (form.extras) {
     // não repetir o valor de venda: extras às vezes traz "Venda: R$..." ou "R$ ..." (já sai abaixo)
     const ehLinhaPreco = (l) => /^-?\s*(venda|[áa]gio|valor de venda|pre[çc]o)\b/i.test(l) || /^-?\s*r\$\s*\d/i.test(l);
-    linhas.push(...form.extras.split("\n").map(x => x.trim()).filter(Boolean).filter(l => !ehLinhaPreco(l)).map(l => l.startsWith("-") ? l : `- ${l}`));
+    // (Luis 11/12) sem repetição: o que já saiu numa linha acima (redondezas, condomínio...), ágio/assumir financiamento (sai embaixo), balão (sai embaixo) e quadra/lote (endereço) não entram
+    const chave = l => String(l).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^[-•\s]+/, "").replace(/[^a-z0-9 ]/g, "").trim();
+    const ja = new Set(linhas.map(chave));
+    const fora = l => ehLinhaPreco(l) || /^-?\s*[áa]gio\s*\/|assumir (o )?financiamento/i.test(l) || /bal[ãa]o|intermedi[áa]ri/i.test(l) || /\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(l);
+    for (const l of form.extras.split("\n").map(x => x.trim()).filter(Boolean)) { const k = chave(l); if (!k || ja.has(k) || fora(l)) continue; ja.add(k); linhas.push(l.startsWith("-") ? l : `- ${l}`); }
   }
   linhas.push("");
   const loc = form.transacao === "Locação";
@@ -229,6 +233,7 @@ export function gerarDescricao(form) {
       if (parseFloat(form.agioSaldoDevedor)) linhas.push(`Saldo devedor: ${formatBRL(form.agioSaldoDevedor)}`);
       const totalAgio = (parseFloat(form.preco) || 0) + (parseFloat(form.agioSaldoDevedor) || 0);
       if (totalAgio) linhas.push(`Valor total: ${formatBRL(totalAgio)}`);
+      if (form.agioBalao && String(form.agioBalao).trim()) linhas.push(/^n[ãa]o/i.test(form.agioBalao) ? "Não tem balão" : String(form.agioBalao).trim().replace(/^./, c => c.toUpperCase()));
     }
     if (parseFloat(form.valorAvaliacao)) linhas.push(`Avaliado em ${formatBRL(form.valorAvaliacao)}`);
     if (parseFloat(form.valorEntrada)) linhas.push(`Entrada: ${formatBRL(form.valorEntrada)}`);
