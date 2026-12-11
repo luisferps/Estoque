@@ -17,6 +17,7 @@ const STATUS_COLOR = {
   "Aguardando finalização": { bg: "#cffafe", color: "#155e75", border: "#a5f3fc" },
   "Finalizado pelo proprietário": { bg: "#e5e7eb", color: "#374151", border: "#d1d5db" },
   "Não divulgar": { bg: "#ede9fe", color: "#5b21b6", border: "#ddd6fe" },
+  "Sem fotos": { bg: "#e2e8f0", color: "#334155", border: "#cbd5e1" },
 };
 
 function metragem(im) {
