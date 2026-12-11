@@ -220,6 +220,7 @@ export default function Detalhe() {
       </>)}
 
       {section("Características", <>
+        {row("Feito por", im.feitoPor)}
         {row("Estado", im.estadoImovel)}
         {row("Metragem", im.metragem ? im.metragem + " m²" : null)}
         {row("Metragem total", im.metragemTotal ? im.metragemTotal + " m²" : null)}
