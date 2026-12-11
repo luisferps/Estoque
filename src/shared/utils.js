@@ -196,7 +196,7 @@ export function gerarDescricao(form) {
   if (g > 0) linhas.push(`- ${g} ${g > 1 ? "garagens" : "garagem"}`);
   if (isLoteForm || isRuralForm) {
     if (form.asfalto) linhas.push("- Asfalto");
-    else linhas.push("- Não tem asfalto");
+    else if (form.asfalto === false) linhas.push("- Não tem asfalto"); // (Luis 11/12 08h37) sem saber, não escreve nada
     if (form.agua) linhas.push("- Água");
     if (form.esgoto) linhas.push("- Esgoto");
     if (form.declive === "Plano") linhas.push("- Plano");
