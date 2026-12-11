@@ -113,7 +113,7 @@ export default function Lista({ onLogout }) {
       && matchTransacao(im, transacao)
       && (cidade === "Todas" || im.cidade === cidade)
       && (bairro === "Todos" || im.bairro === bairro)
-      && (status === "Todos" || statusDoImovel(im) === status)
+      && (status === "Todos" ? statusDoImovel(im) !== "Abandonado" : statusDoImovel(im) === status)
       && precoOk(im)
       && capOk(im)
       // Botão "Minhas captações": mostra só os imóveis captados pelo usuário logado.
@@ -216,6 +216,7 @@ export default function Lista({ onLogout }) {
     if (im.status === "Aguardando finalização") return { txt: "Aguardando", bg: "rgba(217,119,6,0.92)" };
     if (s === "Finalizado pelo proprietário") return { txt: "Finalizado (dono)", bg: "rgba(107,114,128,0.92)" };
     if (s === "Não divulgar") return { txt: "Não divulgar", bg: "rgba(109,40,217,0.92)" };
+    if (s === "Abandonado") return { txt: "Abandonado", bg: "rgba(185,28,28,0.92)" };
     return { txt: s, bg: "rgba(120,120,128,0.92)" };
   };
 

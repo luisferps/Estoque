@@ -3,7 +3,7 @@ export const ADMIN_PASS = "123livre";
 export const TIPOS = ["Lote", "Casa", "Apartamento", "Área", "Galpão"];
 export const TRANSACOES = ["Venda", "Locação"];
 export const ESTADOS_IMOVEL = ["Imóvel Usado", "Imóvel Novo"];
-export const STATUS_IMOVEL = ["Disponível", "Reservado", "Vendido", "Alugado", "Aguardando finalização", "Finalizado pelo proprietário", "Não divulgar"];
+export const STATUS_IMOVEL = ["Disponível", "Reservado", "Vendido", "Alugado", "Aguardando finalização", "Finalizado pelo proprietário", "Não divulgar", "Abandonado"];
 // Visibilidade pública: controla onde o imóvel aparece, independente do status.
 // "Site e portais" é o padrão (comportamento atual). As demais ocultam o imóvel
 // do site público e/ou dos feeds XML (Canal Pro, Chaves na Mão, Meta).
@@ -107,7 +107,7 @@ export const emptyForm = {
   latitude: "", longitude: "",
   metragem: "", metragemTotal: "", nomeProprietario: "", telefoneProprietario: "",
   nomeCaptador: "", telefoneCaptador: "", captadorUid: "", captadorEmail: "", captadores_ids: [], captadores_detalhes: [], condominio: false, nomeCondominio: "", valorCondominioMensal: "",
-  declive: "Plano", muro: false, esquina: false, retangular: false, frente: "", laterais: "", medidas: "",
+  declive: "", muro: false, esquina: false, retangular: false, frente: "", laterais: "", medidas: "",
   quartos: "", suites: "", garagens: "", banheiros: "", valorAvaliacao: "", valorEntrada: "", valorCondominio: "",
   valorAluguel: "", valorIPTU: "", condicoes: [], permuta: "", anuncios: {}, fotos: [],
 };

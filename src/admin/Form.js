@@ -612,8 +612,8 @@ export default function Form() {
   const sel = (label, key, opts) => (
     <div style={{ marginBottom: "1rem" }}>
       <label style={labelStyle}>{label}</label>
-      <select value={form[key] || opts[0]} onChange={e => sf(key, e.target.value)} style={inputBase}>
-        {opts.map(o => <option key={o}>{o}</option>)}
+      <select value={form[key] || (opts.includes("") ? "" : opts[0])} onChange={e => sf(key, e.target.value)} style={inputBase}>
+        {opts.map(o => <option key={o} value={o}>{o === "" ? "Não informado" : o}</option>)}
       </select>
     </div>
   );
@@ -1015,7 +1015,7 @@ export default function Form() {
       </>)}
 
       {(isLote || isRural) && section("Detalhes do terreno", <>
-        {sel("Declive", "declive", ["Plano", "Lateral", "Fundo", "Frente"])}
+        {sel("Declive", "declive", ["", "Plano", "Lateral", "Fundo", "Frente"])}
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>{tog("Asfalto", "asfalto")}{tog("Água", "agua")}{tog("Esgoto", "esgoto")}</div>
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>{tog("Muro", "muro")}{tog("Esquina", "esquina")}{tog("Retangular", "retangular")}</div>
         {form.retangular
