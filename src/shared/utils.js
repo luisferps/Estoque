@@ -174,6 +174,17 @@ export function tipoEhLotePorNome(tipo) {
   return /lote|terreno|gleba|loteamento|[aá]rea/.test((tipo || "").toLowerCase());
 }
 
+// "Caução (3 aluguéis) ou seguro-fiança" — só o que o proprietário aceitou (Luis 12/12)
+export function textoGarantias(form) {
+  const g = (Array.isArray(form.garantias) ? form.garantias : []).filter(Boolean);
+  if (!g.length) return "";
+  const n = parseInt(form.garantiaCaucoes) || 0;
+  const it = g.map(x => /cau/i.test(x) && n ? `caução (${n} ${n > 1 ? "aluguéis" : "aluguel"})` : String(x).toLowerCase());
+  const t = it.length > 1 ? `${it.slice(0, -1).join(", ")} ou ${it[it.length - 1]}` : it[0];
+  const obs = String(form.garantiaObs || "").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1) + (obs ? ` (${obs})` : "");
+}
+
 export function gerarDescricao(form) {
   const isLoteForm = tipoEhLotePorNome(form.tipo);
   const isRuralForm = /ch[áa]cara|s[íi]tio|fazenda|rancho|haras/i.test(form.tipo || "");
@@ -194,6 +205,8 @@ export function gerarDescricao(form) {
   if (q > 0) linhas.push(`- ${q} quarto${q > 1 ? "s" : ""}${s > 0 ? `, sendo ${s} suíte${s > 1 ? "s" : ""}` : ""}`);
   else if (s > 0) linhas.push(`- ${s} suíte${s > 1 ? "s" : ""}`);
   if (g > 0) linhas.push(`- ${g} ${g > 1 ? "garagens" : "garagem"}`);
+  if (form.mobilia === "Mobiliado") linhas.push("- Mobiliado");
+  else if (form.mobilia === "Semimobiliado") linhas.push("- Semimobiliado (armários planejados)");
   if (isLoteForm || isRuralForm) {
     if (form.asfalto) linhas.push("- Asfalto");
     else if (form.asfalto === false) linhas.push("- Não tem asfalto"); // (Luis 11/12 08h37) sem saber, não escreve nada
@@ -251,6 +264,8 @@ export function gerarDescricao(form) {
     const cS = form.condominioIncluso ? 0 : c, ipS = form.iptuIncluso ? 0 : ip;
     const total = a + cS + ipS;
     if (total && (cS || ipS)) linhas.push(`Total locação: ${formatBRL(total)}/mês`);
+    const gar = textoGarantias(form);
+    if (gar) linhas.push(`Garantias: ${gar}`);
   }
   // Preço sob consulta: sem valor de venda nem de aluguel preenchido.
   const _semVenda = !(ven && parseFloat(form.preco));

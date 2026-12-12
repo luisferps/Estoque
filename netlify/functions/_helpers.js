@@ -221,6 +221,9 @@ function caracteristicasImovel(imovel) {
   if (imovel.muro) features.add("Fence");
   if (imovel.condominio) { features.add("Fenced Yard"); comum.add("Portaria"); }
   if (toInt(imovel.garagens) > 0) { features.add("Parking Garage"); privativa.add("Garagem"); }
+  // (Luis 12/12 08h03 + Gemini) mobília pelo campo próprio: "Furnished" só pra Mobiliado (o VRSync não tem semimobiliado; armário não é mobiliado)
+  if (imovel.mobilia === "Mobiliado") { features.add("Furnished"); privativa.add("Mobiliado"); }
+  else if (imovel.mobilia === "Semimobiliado" || imovel.mobilia === "Sem mobília" || /semi.?mobiliad/i.test(texto)) { features.delete("Furnished"); privativa.delete("Mobiliado"); }
 
   // Garante pelo menos 1 característica (sem comodidade física falsa):
   // usa itens de localização, quase sempre verdadeiros em área urbana.
