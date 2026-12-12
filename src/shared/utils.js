@@ -174,15 +174,14 @@ export function tipoEhLotePorNome(tipo) {
   return /lote|terreno|gleba|loteamento|[aá]rea/.test((tipo || "").toLowerCase());
 }
 
-// "Caução (3 aluguéis) ou seguro-fiança" — só o que o proprietário aceitou (Luis 12/12)
+// (Luis 12/12 09h–10h) garantia no anúncio: só a MODALIDADE ("Garantia: depósito caução"), nunca quantos aluguéis (é negociável)
 export function textoGarantias(form) {
   const g = (Array.isArray(form.garantias) ? form.garantias : []).filter(Boolean);
   if (!g.length) return "";
-  const n = parseInt(form.garantiaCaucoes) || 0;
-  const it = g.map(x => /cau/i.test(x) && n ? `caução (${n} ${n > 1 ? "aluguéis" : "aluguel"})` : String(x).toLowerCase());
+  if (g.some(x => /n[ãa]o exige/i.test(x))) return "Não exige garantia";
+  const it = g.map(x => /cau/i.test(x) ? "depósito caução" : String(x).toLowerCase());
   const t = it.length > 1 ? `${it.slice(0, -1).join(", ")} ou ${it[it.length - 1]}` : it[0];
-  const obs = String(form.garantiaObs || "").trim();
-  return t.charAt(0).toUpperCase() + t.slice(1) + (obs ? ` (${obs})` : "");
+  return `${it.length > 1 ? "Garantias" : "Garantia"}: ${t}`;
 }
 
 export function gerarDescricao(form) {
@@ -206,7 +205,8 @@ export function gerarDescricao(form) {
   else if (s > 0) linhas.push(`- ${s} suíte${s > 1 ? "s" : ""}`);
   if (g > 0) linhas.push(`- ${g} ${g > 1 ? "garagens" : "garagem"}`);
   if (form.mobilia === "Mobiliado") linhas.push("- Mobiliado");
-  else if (form.mobilia === "Semimobiliado") linhas.push("- Semimobiliado (armários planejados)");
+  else if (form.mobilia === "Semimobiliado") linhas.push("- Semimobiliado");
+  else if (form.mobilia === "Somente armários") linhas.push("- Com armários"); // (Luis 12/12) armário não é mobília
   if (isLoteForm || isRuralForm) {
     if (form.asfalto) linhas.push("- Asfalto");
     else if (form.asfalto === false) linhas.push("- Não tem asfalto"); // (Luis 11/12 08h37) sem saber, não escreve nada
@@ -264,8 +264,11 @@ export function gerarDescricao(form) {
     const cS = form.condominioIncluso ? 0 : c, ipS = form.iptuIncluso ? 0 : ip;
     const total = a + cS + ipS;
     if (total && (cS || ipS)) linhas.push(`Total locação: ${formatBRL(total)}/mês`);
+    // (Luis 12/12) contrato mínimo vai no anúncio (filtra quem só quer 6 meses); garantia só a modalidade; opção mobiliada sem o preço
+    if (parseInt(form.contratoMinimo) > 0) linhas.push(`Contrato mínimo de ${parseInt(form.contratoMinimo)} meses`);
     const gar = textoGarantias(form);
-    if (gar) linhas.push(`Garantias: ${gar}`);
+    if (gar) linhas.push(gar);
+    if (form.alugaMobiliado && form.mobilia !== "Mobiliado") linhas.push("Também aluga mobiliado (preço sob consulta)");
   }
   // Preço sob consulta: sem valor de venda nem de aluguel preenchido.
   const _semVenda = !(ven && parseFloat(form.preco));

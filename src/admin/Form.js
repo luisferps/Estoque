@@ -26,8 +26,8 @@ const MIGRAR_CANAIS = {
   "Marketplace Facebook": "Marketplace Facebook",
 };
 
-// (Luis 12/12 08h03) garantias da locação: só o que o proprietário aceitou (nunca regra da casa)
-const GARANTIAS = ["Caução", "Seguro-fiança", "Fiador", "Título de capitalização"];
+// (Luis 12/12 08h03 e 10h) garantias da locação; sem informação, o padrão da casa é depósito caução de 3 aluguéis (marcado garantiaPadrao)
+const GARANTIAS = ["Caução", "Seguro-fiança", "Fiador", "Título de capitalização", "Não exige garantia"];
 
 const TIPOS_EM_CONDOMINIO = [
   "Casa em Condomínio",
@@ -297,7 +297,7 @@ export default function Form() {
   }
   const valorFinalLoc = () => (parseFloat(form.valorAluguel) || 0) + (form.condominioIncluso ? 0 : (parseFloat(form.valorCondominio) || 0)) + (form.iptuIncluso ? 0 : (parseFloat(form.valorIPTU) || 0)) || "";
   const toggleCondicao = (c) =>
-    setForm(p => ({ ...p, condicoes: p.condicoes?.includes(c) ? p.condicoes.filter(x => x !== c) : [...(p.condicoes || []), c] }));
+    setForm(p => (c === "Financiamento" && !p.condicoes?.includes(c) && (p.semEscritura || p.emInventario)) ? (alert("Sem escritura ou em inventário não aceita financiamento."), p) : ({ ...p, condicoes: p.condicoes?.includes(c) ? p.condicoes.filter(x => x !== c) : [...(p.condicoes || []), c] }));
   const toggleAnuncio = (canal) => {
     const atual = form.anuncios?.[canal];
     const isAuto = CANAIS_AUTO.includes(canal);
@@ -1016,8 +1016,8 @@ export default function Form() {
           {inp("Garagens", "garagens", { type: "number" })}
           {inp("Banheiros", "banheiros", { type: "number" })}
         </div>
-        {sel("Mobília", "mobilia", ["", "Sem mobília", "Semimobiliado", "Mobiliado"])}
-        <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Semimobiliado = só armários/planejados. Mobiliado = móveis e eletrodomésticos, pronto pra morar.</p>
+        {sel("Mobília", "mobilia", ["", "Não mobiliado", "Somente armários", "Semimobiliado", "Mobiliado"].concat(form.mobilia === "Sem mobília" ? ["Sem mobília"] : []))}
+        <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Mobiliado = móveis e eletrodomésticos, pronto pra morar. Semimobiliado = alguns móveis soltos. Somente armários = só os armários fixos (armário não é mobília). Vazio = não sabemos.</p>
       </>)}
 
       {(isLote || isRural) && section("Detalhes do terreno", <>
@@ -1101,6 +1101,16 @@ export default function Form() {
 
       {section(isLocacao ? "Valores da locação" : "Valores e condições comerciais", <>
         {isVenda && (
+          <div style={{ marginBottom: 8, padding: 10, border: "1px dashed var(--border)", borderRadius: 8 }}>
+            <p style={{ margin: "0 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Interno (nunca no anúncio nem pro atendente): o que o dono pede. O preço de venda (anunciado) nasce igual; só o Luis põe gordura.</p>
+            <div style={grid2}>
+              {inp("Valor do proprietário (R$)", "valorProprietario", { type: "number" })}
+              {inp("Dono quer na mão (R$)", "valorNaMao", { type: "number" })}
+            </div>
+            {parseFloat(form.valorNaMao) > 0 && <p style={{ margin: "0", fontSize: 13, color: "var(--primary)" }}>Mínimo com comissão: {formatBRL(form._agio ? Math.ceil(((parseFloat(form.valorNaMao) + 0.05 * (parseFloat(form.agioSaldoDevedor) || 0)) / 0.95) / 1000) * 1000 : Math.ceil((parseFloat(form.valorNaMao) / 0.95) / 1000) * 1000)}</p>}
+          </div>
+        )}
+        {isVenda && (
           <div style={grid2}>
             {inp("Preço de venda (R$)", "preco", { type: "number", ph: "Ex: 350000" })}
             {inp("Valor de avaliação (R$)", "valorAvaliacao", { type: "number" })}
@@ -1130,14 +1140,18 @@ export default function Form() {
             <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "2px 0 8px" }}>
               {GARANTIAS.map(g => (
                 <label key={g} style={togStyle}>
-                  <input type="checkbox" checked={(form.garantias || []).includes(g)} onChange={e => sf("garantias", e.target.checked ? [...(form.garantias || []), g] : (form.garantias || []).filter(x => x !== g))} style={cbStyle} />{g}
+                  <input type="checkbox" checked={(form.garantias || []).includes(g)} onChange={e => { const atual = (form.garantias || []).filter(x => x !== g); const nao = g === "Não exige garantia"; sf("garantias", e.target.checked ? (nao ? [g] : [...atual.filter(x => x !== "Não exige garantia"), g]) : atual); sf("garantiaPadrao", false); }} style={cbStyle} />{g}
                 </label>
               ))}
             </div>
             <div style={grid2}>
-              {(form.garantias || []).includes("Caução") && inp("Quantos aluguéis de caução", "garantiaCaucoes", { type: "number" })}
+              {(form.garantias || []).includes("Caução") && inp("Quantos aluguéis de caução (não vai pro anúncio)", "garantiaCaucoes", { type: "number" })}
               {inp("Condição da garantia (opcional)", "garantiaObs", { ph: "Ex: fiador com imóvel quitado em Goiânia" })}
+              {inp("Contrato mínimo (meses)", "contratoMinimo", { type: "number", ph: "12" })}
             </div>
+            {(form.garantiaPadrao || form.contratoPadrao) && <p style={{ margin: "-4px 0 8px", fontSize: 12, color: "var(--text-soft)" }}>{[form.garantiaPadrao && "garantia", form.contratoPadrao && "contrato mínimo"].filter(Boolean).join(" e ")}: padrão da casa (o dono não informou).</p>}
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "2px 0 6px" }}>{tog("Também aluga mobiliado", "alugaMobiliado")}</div>
+            {form.alugaMobiliado && inp("Aluguel mobiliado (R$) — não vai pro anúncio; o atendente fala se o cliente perguntar", "aluguelMobiliado", { type: "number" })}
           </>)}
         </>)}
 
@@ -1205,6 +1219,15 @@ export default function Form() {
             </div>
           )}
         </>)}
+      </>)}
+
+      {section("Documentação (interno — nunca no anúncio)", <>
+        <p style={{ margin: "0 0 8px", fontSize: 12, color: "var(--text-soft)" }}>Padrão é ter escritura (não precisa marcar). Marque só a exceção, quando o dono ou o anúncio disserem. Sem escritura ou em inventário = não aceita financiamento.</p>
+        <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>
+          <label style={togStyle}><input type="checkbox" checked={!!form.semEscritura} onChange={e => { sf("semEscritura", e.target.checked); if (e.target.checked) sf("condicoes", (form.condicoes || []).filter(c => c !== "Financiamento")); }} style={cbStyle} />Não tem escritura</label>
+          <label style={togStyle}><input type="checkbox" checked={!!form.emInventario} onChange={e => { sf("emInventario", e.target.checked); if (e.target.checked) sf("condicoes", (form.condicoes || []).filter(c => c !== "Financiamento")); }} style={cbStyle} />Em inventário</label>
+        </div>
+        {form.semEscritura && inp("Qual é a situação (ex.: direito de posse)", "escrituraDetalhe", { ph: "Direito de posse" })}
       </>)}
 
       {section("Descrição", <>
