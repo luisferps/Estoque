@@ -1104,7 +1104,7 @@ export default function Form() {
           <div style={{ marginBottom: 8, padding: 10, border: "1px dashed var(--border)", borderRadius: 8 }}>
             <p style={{ margin: "0 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Interno (nunca no anúncio nem pro atendente): o que o dono pede. O preço de venda (anunciado) nasce igual; só o Luis põe gordura.</p>
             <div style={grid2}>
-              {inp("Valor do proprietário (R$)", "valorProprietario", { type: "number" })}
+              {inp("Valor do proprietário (R$)", "precoProprietario", { type: "number" })}
               {inp("Dono quer na mão (R$)", "valorNaMao", { type: "number" })}
             </div>
             {parseFloat(form.valorNaMao) > 0 && <p style={{ margin: "0", fontSize: 13, color: "var(--primary)" }}>Mínimo com comissão: {formatBRL(form._agio ? Math.ceil(((parseFloat(form.valorNaMao) + 0.05 * (parseFloat(form.agioSaldoDevedor) || 0)) / 0.95) / 1000) * 1000 : Math.ceil((parseFloat(form.valorNaMao) / 0.95) / 1000) * 1000)}</p>}
