@@ -26,6 +26,9 @@ const MIGRAR_CANAIS = {
   "Marketplace Facebook": "Marketplace Facebook",
 };
 
+// (Luis 12/12 08h03) garantias da locação: só o que o proprietário aceitou (nunca regra da casa)
+const GARANTIAS = ["Caução", "Seguro-fiança", "Fiador", "Título de capitalização"];
+
 const TIPOS_EM_CONDOMINIO = [
   "Casa em Condomínio",
   "Sobrado em Condomínio",
@@ -1013,6 +1016,8 @@ export default function Form() {
           {inp("Garagens", "garagens", { type: "number" })}
           {inp("Banheiros", "banheiros", { type: "number" })}
         </div>
+        {sel("Mobília", "mobilia", ["", "Sem mobília", "Semimobiliado", "Mobiliado"])}
+        <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Semimobiliado = só armários/planejados. Mobiliado = móveis e eletrodomésticos, pronto pra morar.</p>
       </>)}
 
       {(isLote || isRural) && section("Detalhes do terreno", <>
@@ -1120,6 +1125,20 @@ export default function Form() {
             </p>
           )}
           <p style={{ margin: "4px 0 12px", fontSize: 14, color: "var(--primary)", fontWeight: 500 }}>Total: {formatBRL(valorFinalLoc()) || "—"}</p>
+          {!isLote && (<>
+            <label style={labelStyle}>Garantias que o proprietário aceita</label>
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "2px 0 8px" }}>
+              {GARANTIAS.map(g => (
+                <label key={g} style={togStyle}>
+                  <input type="checkbox" checked={(form.garantias || []).includes(g)} onChange={e => sf("garantias", e.target.checked ? [...(form.garantias || []), g] : (form.garantias || []).filter(x => x !== g))} style={cbStyle} />{g}
+                </label>
+              ))}
+            </div>
+            <div style={grid2}>
+              {(form.garantias || []).includes("Caução") && inp("Quantos aluguéis de caução", "garantiaCaucoes", { type: "number" })}
+              {inp("Condição da garantia (opcional)", "garantiaObs", { ph: "Ex: fiador com imóvel quitado em Goiânia" })}
+            </div>
+          </>)}
         </>)}
 
         {!isLocacao && (<>
