@@ -1103,6 +1103,15 @@ export default function Form() {
             enderecoBusca={[form.endereco, form.bairro, form.cidade, form.estado, form.cep].filter(Boolean).join(", ")}
             onChange={(lat, lon) => setForm(p => ({ ...p, latitude: String(lat), longitude: String(lon), coordManual: true }))}
           />
+          {/* (Luis 13/12 00h06) link do ponto sempre à mão: copiar e mandar pra alguém, ou abrir no Google Maps */}
+          {[parseFloat(form.latitude) && parseFloat(form.longitude) ? ["Ponto marcado", `https://www.google.com/maps/search/?api=1&query=${form.latitude},${form.longitude}`] : null, form.mapsLink ? ["Link que o dono mandou", form.mapsLink] : null].filter(Boolean).map(([rot, url]) => (
+            <div key={rot} style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 12, color: "var(--text-soft)" }}>{rot}:</span>
+              <input readOnly value={url} onFocus={e => e.target.select()} style={{ ...inputBase, flex: 1, minWidth: 180, fontSize: 12, padding: "4px 8px" }} />
+              <button type="button" onClick={() => { try { navigator.clipboard.writeText(url); } catch (e) { } }} style={{ fontSize: 12, padding: "4px 10px", cursor: "pointer" }}>Copiar link</button>
+              <a href={url} target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>Abrir no Google Maps</a>
+            </div>
+          ))}
           <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, marginTop: 10, cursor: "pointer", color: "var(--text-soft)" }}>
             <input type="checkbox" checked={!!form.coordManual}
               onChange={e => setForm(p => ({ ...p, coordManual: e.target.checked }))}
@@ -1115,11 +1124,9 @@ export default function Form() {
       {section(isLocacao ? "Valores da locação" : "Valores e condições comerciais", <>
         {isVenda && (
           <div style={{ marginBottom: 8, padding: 10, border: "1px dashed var(--border)", borderRadius: 8 }}>
-            <p style={{ margin: "0 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Interno (nunca no anúncio nem pro atendente): o que o dono pede. O preço de venda (anunciado) nasce igual; só o Luis põe gordura.</p>
-            <div style={grid2}>
-              {inp("Valor do proprietário (R$)", "precoProprietario", { type: "number" })}
-              {inp("Dono quer na mão (R$)", "valorNaMao", { type: "number" })}
-            </div>
+            <p style={{ margin: "0 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Interno (nunca no anúncio nem pro atendente): só quando o dono falar quanto quer receber limpo.</p>
+            {/* (Luis 13/12 00h27) "valor do proprietário" é do sistema (confirmação do mês): não aparece na tela */}
+            {inp("Dono quer na mão (R$)", "valorNaMao", { type: "number" })}
             {parseFloat(form.valorNaMao) > 0 && <p style={{ margin: "0", fontSize: 13, color: "var(--primary)" }}>Mínimo com comissão: {formatBRL(form._agio ? Math.ceil(((parseFloat(form.valorNaMao) + 0.05 * (parseFloat(form.agioSaldoDevedor) || 0)) / 0.95) / 1000) * 1000 : Math.ceil((parseFloat(form.valorNaMao) / 0.95) / 1000) * 1000)}</p>}
           </div>
         )}
