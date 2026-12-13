@@ -102,7 +102,11 @@ export function useImoveisPublicos() {
     let ativo = true;
     let desligar = null;
     if (publicoCache) return undefined;
+    // (13/12) servidor reiniciando: tenta de novo (4 s e 12 s) antes de ler o Firestore — cada leitura direta custa um imóvel por visitante
+    const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
     carregarPublico()
+      .catch(() => espera(4000).then(carregarPublico))
+      .catch(() => espera(12000).then(carregarPublico))
       .then((lista) => {
         if (ativo) setEstado({ imoveis: lista, loading: false });
       })
