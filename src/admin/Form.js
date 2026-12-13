@@ -963,7 +963,9 @@ export default function Form() {
             <p style={{ position: "absolute", bottom: 16, color: "rgba(255,255,255,0.6)", fontSize: 13 }}>Clique em qualquer lugar para fechar</p>
           </div>
         )}
-        <FotosGrid fotos={form.fotos || []} onChange={fs => sf("fotos", fs)} onRemove={i => sf("fotos", form.fotos.filter((_, idx) => idx !== i))} onPrevia={setPreviaFoto} />
+        <FotosGrid fotos={form.fotos || []} onChange={fs => sf("fotos", fs)} onRemove={i => sf("fotos", form.fotos.filter((_, idx) => idx !== i))} onPrevia={setPreviaFoto}
+          bloqueio={{ cliente: form.naoEnviarCliente || [], corretor: form.naoEnviarCorretor || [] }}
+          onBloqueio={(url, quem) => { const k = quem === "cliente" ? "naoEnviarCliente" : "naoEnviarCorretor"; const l = Array.isArray(form[k]) ? form[k] : []; sf(k, l.includes(url) ? l.filter(u => u !== url) : [...l, url]); }} />
       </>)}
 
       {section("Informações gerais", <>
@@ -1257,6 +1259,10 @@ export default function Form() {
         {(Array.isArray(form.videos) ? form.videos : []).map((v, i) => (
           <div key={(v && v.url) || i} style={{ fontSize: 13, marginBottom: 4, display: "flex", gap: 8, alignItems: "center" }}>
             <span>🎬</span><a href={v && v.url} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", wordBreak: "break-all", flex: 1 }}>{(v && v.nome) || "Vídeo"}</a>
+            {["cliente", "corretor"].map(quem => { const k = quem === "cliente" ? "naoEnviarCliente" : "naoEnviarCorretor"; const l = Array.isArray(form[k]) ? form[k] : []; const on = !!(v && l.includes(v.url)); return (
+              <label key={quem} style={{ fontSize: 11, whiteSpace: "nowrap", cursor: "pointer", color: on ? "#b91c1c" : "var(--text-muted)" }} title={"Não enviar este vídeo pra " + quem}>
+                <input type="checkbox" checked={on} onChange={() => sf(k, on ? l.filter(u => u !== v.url) : [...l, v.url])} style={{ marginRight: 3 }} />não p/ {quem}
+              </label>); })}
             <button type="button" onClick={() => { if (window.confirm("Tirar este vídeo do cadastro?")) sf("videos", form.videos.filter((_, j) => j !== i)); }} style={{ border: "none", background: "none", color: "#b91c1c", cursor: "pointer", fontSize: 13 }}>tirar</button>
           </div>
         ))}
@@ -1525,6 +1531,10 @@ export default function Form() {
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", paddingLeft: 4, marginTop: 2 }}>
                   ⭐ = dono da edição (quem comanda o cadastro). {podeTransferirEdicao ? "Clique na ☆ de um captador interno para passar a posse." : "Só o dono atual ou diretor/gerente transfere."}
                 </div>
+                <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, marginTop: 6, paddingLeft: 4, cursor: "pointer" }} title="Imóvel em parceria com corretor de outra imobiliária: a comissão já está dividida, então não vai pro agente Mercado">
+                  <input type="checkbox" checked={!!form.corretorMercado} onChange={e => sf("corretorMercado", e.target.checked)} style={cbStyle} />
+                  Corretor de mercado <span style={{ fontSize: 11, color: "var(--text-muted)" }}>(parceria com corretor de fora — não vai pro Mercado)</span>
+                </label>
               </div>
             )}
           </>
