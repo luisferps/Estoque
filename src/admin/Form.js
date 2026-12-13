@@ -1018,6 +1018,11 @@ export default function Form() {
         </div>
         {sel("Mobília", "mobilia", ["", "Não mobiliado", "Somente armários", "Semimobiliado", "Mobiliado"].concat(form.mobilia === "Sem mobília" ? ["Sem mobília"] : []))}
         <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Mobiliado = móveis e eletrodomésticos, pronto pra morar. Semimobiliado = alguns móveis soltos. Somente armários = só os armários fixos (armário não é mobília). Vazio = não sabemos.</p>
+        <div style={grid2}>
+          {sel("Aceita pet", "aceitaPet", ["Sim", "Não"])}
+          {inp("Área de lazer (o que tem)", "areaLazer", { ph: "Ex: piscina, academia, churrasqueira, salão de festas" })}
+        </div>
+        <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Pet: padrão é Sim; só "Não" se o dono disser que não aceita. Área de lazer: vazio = não sabemos (o atendente diz que vai confirmar).</p>
       </>)}
 
       {(isLote || isRural) && section("Detalhes do terreno", <>
@@ -1148,6 +1153,7 @@ export default function Form() {
               {(form.garantias || []).includes("Caução") && inp("Quantos aluguéis de caução (não vai pro anúncio)", "garantiaCaucoes", { type: "number" })}
               {inp("Condição da garantia (opcional)", "garantiaObs", { ph: "Ex: fiador com imóvel quitado em Goiânia" })}
               {inp("Contrato mínimo (meses)", "contratoMinimo", { type: "number", ph: "12" })}
+              {sel("Primeiro aluguel", "primeiroAluguel", ["No ato, junto com o caução", "30 dias depois da entrada"])}
             </div>
             {(form.garantiaPadrao || form.contratoPadrao) && <p style={{ margin: "-4px 0 8px", fontSize: 12, color: "var(--text-soft)" }}>{[form.garantiaPadrao && "garantia", form.contratoPadrao && "contrato mínimo"].filter(Boolean).join(" e ")}: padrão da casa (o dono não informou).</p>}
             <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "2px 0 6px" }}>{tog("Também aluga mobiliado", "alugaMobiliado")}</div>
@@ -1193,7 +1199,16 @@ export default function Form() {
               <p style={{ margin: "4px 0 0", fontSize: 14, color: "var(--primary)", fontWeight: 500 }}>
                 Valor total (ágio + saldo): {formatBRL((parseFloat(form.preco) || 0) + (parseFloat(form.agioSaldoDevedor) || 0)) || "—"}
               </p>
-              <p style={{ margin: "12px 0 6px", fontSize: 12, color: "var(--text-muted, #666)" }}>Extrato e documentos do proprietário (internos — nunca no anúncio; antes de mandar pra comprador, tarjar CPF e endereço):</p>
+              <p style={{ margin: "12px 0 6px", fontSize: 12, color: "var(--text-muted, #666)" }}>O extrato do financiamento fica em "Documentos do imóvel", mais abaixo.</p>
+            </div>
+          )}
+        </>)}
+      </>)}
+
+      {section("Interno — Observações, Documentos e Vídeos (nunca vai pro anúncio, site, portais nem pro atendente)", <>
+        <label style={labelStyle}>Observações internas</label>
+        <textarea value={form.observacoesInternas || ""} onChange={e => sf("observacoesInternas", e.target.value)} rows={4} placeholder="Condição de comissão do dono (com a frase dele), mínimo aceito, fotos antigas / o que mudou, recado pro corretor" style={{ width: "100%", boxSizing: "border-box", padding: 10, borderRadius: 8, border: "1px solid var(--border, #ddd)", fontSize: 14, fontFamily: "inherit", marginBottom: 12 }} />
+        <p style={{ margin: "0 0 6px", fontSize: 12, color: "var(--text-muted, #666)" }}>Documentos do imóvel (matrícula, certidão de uso do solo, IPTU, escritura, contrato, croqui, extrato). Internos — antes de mandar pra comprador, tarjar CPF e endereço:</p>
               {(Array.isArray(form.documentosProprietario) ? form.documentosProprietario : []).map((d, i) => (
                 <div key={(d && d.url) || i} style={{ fontSize: 13, marginBottom: 4, display: "flex", gap: 8, alignItems: "center" }}>
                   <span>📎</span><a href={d && d.url} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", wordBreak: "break-all", flex: 1 }}>{(d && d.nome) || "Documento"}</a>
@@ -1216,9 +1231,25 @@ export default function Form() {
                   } catch (err) { alert("Não consegui anexar: " + err.message); }
                 }} />
               </label>
-            </div>
-          )}
-        </>)}
+        <p style={{ margin: "14px 0 6px", fontSize: 12, color: "var(--text-muted, #666)" }}>Vídeos do imóvel (não vão pros portais; o corretor e o atendente usam no atendimento):</p>
+        {(Array.isArray(form.videos) ? form.videos : []).map((v, i) => (
+          <div key={(v && v.url) || i} style={{ fontSize: 13, marginBottom: 4, display: "flex", gap: 8, alignItems: "center" }}>
+            <span>🎬</span><a href={v && v.url} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", wordBreak: "break-all", flex: 1 }}>{(v && v.nome) || "Vídeo"}</a>
+            <button type="button" onClick={() => { if (window.confirm("Tirar este vídeo do cadastro?")) sf("videos", form.videos.filter((_, j) => j !== i)); }} style={{ border: "none", background: "none", color: "#b91c1c", cursor: "pointer", fontSize: 13 }}>tirar</button>
+          </div>
+        ))}
+        <label style={{ display: "inline-block", marginTop: 6, fontSize: 13, color: "var(--primary)", cursor: "pointer" }}>
+          + Anexar vídeo
+          <input type="file" accept="video/*" style={{ display: "none" }} onChange={async e => {
+            const file = e.target.files && e.target.files[0]; e.target.value = ""; if (!file) return;
+            try {
+              const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_PRESET);
+              const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/video/upload`, { method: "POST", body: fd });
+              const data = await res.json(); if (!data.secure_url) throw new Error("falha no envio");
+              sf("videos", [{ nome: "Vídeo — " + new Date().toLocaleDateString("pt-BR") + " (" + file.name + ")", url: data.secure_url, em: new Date().toISOString() }, ...(Array.isArray(form.videos) ? form.videos : [])]);
+            } catch (err) { alert("Não consegui anexar o vídeo: " + err.message); }
+          }} />
+        </label>
       </>)}
 
       {section("Documentação (interno — nunca no anúncio)", <>
