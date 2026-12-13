@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function FotosGrid({ fotos, onChange, onRemove, onPrevia }) {
+export default function FotosGrid({ fotos, onChange, onRemove, onPrevia, bloqueio, onBloqueio }) {
   const [dragIdx, setDragIdx] = useState(null);
   const [overIdx, setOverIdx] = useState(null);
   const [lastDragEnd, setLastDragEnd] = useState(0);
@@ -21,6 +21,7 @@ export default function FotosGrid({ fotos, onChange, onRemove, onPrevia }) {
     <div>
       <p style={{ fontSize: 12, color: "var(--text-muted)", margin: "0 0 8px" }}>
         Arraste para reordenar · Clique na foto para ampliar. A primeira foto será a capa.
+        {onBloqueio && <><br />Começa tudo liberado. Pra uma foto <b>não</b> ir pelo WhatsApp, toque em <b>🚫 Cliente</b> (atendente) ou <b>🚫 Corretor</b> (Mercado).</>}
       </p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {fotos.map((f, i) => (
@@ -62,6 +63,16 @@ export default function FotosGrid({ fotos, onChange, onRemove, onPrevia }) {
                 padding: "1px 5px", borderRadius: 4, fontWeight: 600,
                 pointerEvents: "none"
               }}>CAPA</span>
+            )}
+            {onBloqueio && (
+              <div style={{ display: "flex", gap: 2, marginTop: 3 }} onClick={e => e.stopPropagation()}>
+                {["cliente", "corretor"].map(quem => { const on = ((bloqueio && bloqueio[quem]) || []).includes(f); return (
+                  <button key={quem} type="button" title={(on ? "Liberar" : "Não enviar") + " esta foto pro " + quem}
+                    onClick={(e) => { e.stopPropagation(); onBloqueio(f, quem); }}
+                    style={{ flex: 1, fontSize: 8.5, padding: "1px 0", borderRadius: 4, cursor: "pointer", border: "1px solid " + (on ? "#b91c1c" : "var(--border-soft)"), background: on ? "#fee2e2" : "transparent", color: on ? "#b91c1c" : "var(--text-muted)" }}>
+                    🚫 {quem === "cliente" ? "Cliente" : "Corretor"}
+                  </button>); })}
+              </div>
             )}
             <button
               onClick={(e) => { e.stopPropagation(); onRemove(i); }}
