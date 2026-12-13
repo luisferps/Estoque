@@ -184,6 +184,17 @@ export function textoGarantias(form) {
   return `${it.length > 1 ? "Garantias" : "Garantia"}: ${t}`;
 }
 
+function dedupLugar(L) {
+  const sem = x => String(x).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const PREF = /^(proximo|perto|ao lado|em frente|na divisa com|divisa com|a \d+([.,]\d+)? ?(km|m|metros|minutos|min)( a pe)?)( (a|ao|aos|as|da|do|de|das|dos|o))? /;
+  const visto = new Map();
+  for (let i = 0; i < L.length; i++) {
+    if (!/^- /.test(L[i])) continue;
+    const key = sem(L[i].slice(2)).replace(PREF, "").replace(/[^a-z0-9 ]/g, "").trim();
+    if (key.length < 4) continue;
+    if (visto.has(key)) { const j = visto.get(key); if (/\d/.test(L[i]) && !/\d/.test(L[j])) L[j] = L[i]; L.splice(i, 1); i--; } else visto.set(key, i);
+  }
+}
 export function gerarDescricao(form) {
   const isLoteForm = tipoEhLotePorNome(form.tipo);
   const isRuralForm = /ch[áa]cara|s[íi]tio|fazenda|rancho|haras/i.test(form.tipo || "");
@@ -197,7 +208,7 @@ export function gerarDescricao(form) {
   if (form.metragemTotal) linhas.push(`- ${form.metragemTotal} m² de terreno`);
   // medidas/dimensões do lote logo abaixo da metragem
   if (form.retangular && form.frente && form.laterais) linhas.push(`- ${form.frente}x${form.laterais} m`);
-  else if (form.medidas && /\d/.test(form.medidas) && !/\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(form.medidas)) linhas.push(`- ${form.medidas}`); // (12/12) medida sem número não é medida // (11/12) quadra/lote é endereço: nunca no anúncio
+  else if (form.medidas && /\d+([.,]\d+)?\s*(m|metros)?\s*(x|por)\s*\d|frente|fundo|lateral/i.test(form.medidas) && !/\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(form.medidas)) linhas.push(`- ${form.medidas}`); // (12/12) medida sem número não é medida // (11/12) quadra/lote é endereço: nunca no anúncio
   const q = parseInt(form.quartos) || 0;
   const s = parseInt(form.suites) || 0;
   const g = parseInt(form.garagens) || 0;
@@ -233,6 +244,7 @@ export function gerarDescricao(form) {
     const fora = l => ehLinhaPreco(l) || /^-?\s*[áa]gio\s*\/|assumir (o )?financiamento/i.test(l) || /bal[ãa]o|intermedi[áa]ri/i.test(l) || /\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(l);
     for (const l of form.extras.split("\n").map(x => x.trim()).filter(Boolean)) { const k = chave(l); if (!k || ja.has(k) || fora(l)) continue; ja.add(k); linhas.push(l.startsWith("-") ? l : `- ${l}`); }
   }
+  dedupLugar(linhas); // (Luis 12/12 23h48) "Próximo ao Anel Viário" e "A 1,5 km do Anel Viário": fica a mais completa
   linhas.push("");
   const loc = form.transacao === "Locação";
   const ven = form.transacao === "Venda" || form.transacao === "Venda e Locação";
