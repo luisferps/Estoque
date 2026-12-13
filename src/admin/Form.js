@@ -612,6 +612,14 @@ export default function Form() {
       <input type="checkbox" checked={!!form[key]} onChange={e => sf(key, e.target.checked)} style={cbStyle} />{label}
     </label>
   );
+  // (Luis 12/12 23h) sim/não com a 3ª resposta: "Não informado" = a informação não existe (o atendente diz que vai verificar)
+  const tri = (label, key) => (
+    <label style={{ ...togStyle, gap: 6 }}>{label}
+      <select value={form[key] === true ? "Sim" : form[key] === false ? "Não" : ""} onChange={e => sf(key, e.target.value === "Sim" ? true : e.target.value === "Não" ? false : null)} style={{ ...inputBase, width: "auto", padding: "4px 8px", fontSize: 13 }}>
+        <option value="">Não informado</option><option value="Sim">Sim</option><option value="Não">Não</option>
+      </select>
+    </label>
+  );
   const sel = (label, key, opts) => (
     <div style={{ marginBottom: "1rem" }}>
       <label style={labelStyle}>{label}</label>
@@ -1027,8 +1035,8 @@ export default function Form() {
 
       {(isLote || isRural) && section("Detalhes do terreno", <>
         {sel("Declive", "declive", ["", "Plano", "Lateral", "Fundo", "Frente"])}
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>{tog("Asfalto", "asfalto")}{tog("Água", "agua")}{tog("Esgoto", "esgoto")}</div>
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>{tog("Muro", "muro")}{tog("Esquina", "esquina")}{tog("Retangular", "retangular")}</div>
+        <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>{tri("Asfalto", "asfalto")}{tri("Água", "agua")}{tri("Esgoto", "esgoto")}</div>
+        <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>{tri("Muro", "muro")}{tri("Esquina", "esquina")}{tog("Retangular", "retangular")}</div>
         {form.retangular
           ? <div style={grid2}>{inp("Frente (m)", "frente", { type: "number" })}{inp("Laterais (m)", "laterais", { type: "number" })}</div>
           : inp("Medidas", "medidas", { ph: "Ex: 15x30 irregular" })}
@@ -1131,8 +1139,8 @@ export default function Form() {
             {inp("IPTU (R$)", "valorIPTU", { type: "number" })}
           </div>
           <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "2px 0 6px" }}>
-            {tog("Condomínio incluso no aluguel", "condominioIncluso")}
-            {tog("IPTU incluso no aluguel", "iptuIncluso")}
+            {tri("Condomínio incluso no aluguel", "condominioIncluso")}
+            {tri("IPTU incluso no aluguel", "iptuIncluso")}
           </div>
           {(form.condominioIncluso || form.iptuIncluso) && (
             <p style={{ margin: "0 0 6px", fontSize: 12.5, color: "var(--text-soft)" }}>
@@ -1156,7 +1164,7 @@ export default function Form() {
               {sel("Primeiro aluguel", "primeiroAluguel", ["No ato, junto com o caução", "30 dias depois da entrada"])}
             </div>
             {(form.garantiaPadrao || form.contratoPadrao) && <p style={{ margin: "-4px 0 8px", fontSize: 12, color: "var(--text-soft)" }}>{[form.garantiaPadrao && "garantia", form.contratoPadrao && "contrato mínimo"].filter(Boolean).join(" e ")}: padrão da casa (o dono não informou).</p>}
-            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "2px 0 6px" }}>{tog("Também aluga mobiliado", "alugaMobiliado")}</div>
+            <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "2px 0 6px" }}>{tri("Também aluga mobiliado", "alugaMobiliado")}</div>
             {form.alugaMobiliado && inp("Aluguel mobiliado (R$) — não vai pro anúncio; o atendente fala se o cliente perguntar", "aluguelMobiliado", { type: "number" })}
           </>)}
         </>)}
@@ -1167,7 +1175,14 @@ export default function Form() {
           {CONDICOES.map(c => (
             <div key={c}>
               <label style={togStyle}>
-                <input type="checkbox" checked={form.condicoes?.includes(c) || false} onChange={() => toggleCondicao(c)} style={cbStyle} />{c}
+                {c === "À vista"
+                  ? <><input type="checkbox" checked={form.condicoes?.includes(c) || false} onChange={() => toggleCondicao(c)} style={cbStyle} />{c}</>
+                  : <>{c === "Financiamento" ? "Aceita financiamento" : "Aceita permuta"}
+                    <select value={form.condicoes?.includes(c) ? "Sim" : form[c === "Financiamento" ? "naoFinanciamento" : "naoPermuta"] ? "Não" : ""}
+                      onChange={e => { const v = e.target.value, k = c === "Financiamento" ? "naoFinanciamento" : "naoPermuta", tem = form.condicoes?.includes(c); if ((v === "Sim") !== !!tem) toggleCondicao(c); sf(k, v === "Não"); }}
+                      style={{ ...inputBase, width: "auto", padding: "4px 8px", fontSize: 13, marginLeft: 6 }}>
+                      <option value="">Não informado</option><option value="Sim">Sim</option><option value="Não">Não</option>
+                    </select></>}
               </label>
               {c === "Permuta" && form.condicoes?.includes("Permuta") && (
                 <input value={form.permuta || ""} onChange={e => sf("permuta", e.target.value)} placeholder="Descreva o que aceita em permuta..."
