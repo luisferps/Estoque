@@ -197,7 +197,7 @@ export function gerarDescricao(form) {
   if (form.metragemTotal) linhas.push(`- ${form.metragemTotal} m² de terreno`);
   // medidas/dimensões do lote logo abaixo da metragem
   if (form.retangular && form.frente && form.laterais) linhas.push(`- ${form.frente}x${form.laterais} m`);
-  else if (form.medidas && !/\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(form.medidas)) linhas.push(`- ${form.medidas}`); // (11/12) quadra/lote é endereço: nunca no anúncio
+  else if (form.medidas && /\d/.test(form.medidas) && !/\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(form.medidas)) linhas.push(`- ${form.medidas}`); // (12/12) medida sem número não é medida // (11/12) quadra/lote é endereço: nunca no anúncio
   const q = parseInt(form.quartos) || 0;
   const s = parseInt(form.suites) || 0;
   const g = parseInt(form.garagens) || 0;
@@ -214,8 +214,9 @@ export function gerarDescricao(form) {
     if (form.esgoto) linhas.push("- Esgoto");
     if (form.declive === "Plano") linhas.push("- Plano");
     else if (form.declive) linhas.push(`- Declive: ${form.declive}`);
-    if (form.muro) linhas.push("- Murado");
-    if (form.esquina) linhas.push("- Esquina");
+    const exT = String(form.extras || "") + "\n" + String(form.redondezas || ""); // (12/12) fica a característica mais completa
+    if (form.muro && !/mur(o|ad)/i.test(exT)) linhas.push("- Murado");
+    if (form.esquina && !/esquina/i.test(exT)) linhas.push("- Esquina");
   }
   if (form.condominio && form.nomeCondominio) linhas.push(/^\s*(condom[íi]nio|cond\.)/i.test(form.nomeCondominio) ? `- ${form.nomeCondominio}` : `- Condomínio: ${form.nomeCondominio}`); // (Luis 09/12) não repetir "Condomínio"
   if (form.estadoImovel === "Imóvel Novo") linhas.push(`- ${form.estadoImovel}`);
