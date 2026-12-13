@@ -278,11 +278,13 @@ export default function Detalhe() {
                 <div style={{ fontSize: 12, color: "var(--text-soft)", marginTop: 8 }}>✅ Aceite do dono ({String(im.aceiteDono.em || "").slice(0, 10).split("-").reverse().join("/")}): "{im.aceiteDono.texto}"</div>
               )}
               {im.vaiComprarOutro && <div style={{ fontSize: 12, color: "var(--text-soft)", marginTop: 4 }}>🔁 Disse que vai comprar outro imóvel depois de vender.</div>}
+              {im.observacoesInternas && <div style={{ fontSize: 13, marginTop: 8, whiteSpace: "pre-wrap" }}>🔒 <b>Observações internas:</b> {im.observacoesInternas}</div>}
+              {Array.isArray(im.videos) && im.videos.map((v, i) => <div key={"v" + i} style={{ fontSize: 13, marginTop: 4 }}>🎬 <a href={v.url} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", wordBreak: "break-all" }}>{v.nome || "Vídeo"}</a></div>)}
               {Array.isArray(im.documentosProprietario) && im.documentosProprietario.length > 0 && (
                 <div style={{ marginTop: 8 }}>
                   {im.documentosProprietario.map((d, i) => (
                     <div key={i} style={{ fontSize: 13, marginBottom: 4 }}>
-                      📎 <a href={d.url} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", wordBreak: "break-all" }}>{d.nome || "Documento do proprietário"}</a>
+                      📎 <a href={d.url} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", wordBreak: "break-all" }}>{d.nome || "Documento do imóvel"}</a>
                     </div>
                   ))}
                 </div>
