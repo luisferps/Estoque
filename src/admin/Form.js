@@ -199,6 +199,23 @@ export default function Form() {
 
   const sf = (key, val) => setForm(p => ({ ...p, [key]: val }));
 
+  // (Luis 15/12, caso 11 Diego) botão "Reiniciar confirmação": telefone do dono estava errado → zera a confirmação deste imóvel
+  // e a rotina da carteira confirma de novo com o número salvo, na próxima rodada do horário.
+  const [reiniciando, setReiniciando] = useState(false);
+  const reiniciarConfirmacao = async () => {
+    if (!window.confirm("Reiniciar a confirmação deste imóvel?\n\nO histórico de confirmação é apagado e o sistema pergunta de novo ao dono, no número que está salvo, na próxima rodada do horário comercial.\n\nSe você mudou o telefone agora, salve o imóvel antes.")) return;
+    const token = tokenSessaoSSO();
+    if (!token) { alert("Sessão não encontrada. Saia e entre de novo pelo Portal."); return; }
+    setReiniciando(true);
+    try {
+      const r = await fetch(BACKEND_URL + "/estoque/imovel/reiniciar-confirmacao", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ id }) });
+      let j = null; try { j = await r.json(); } catch { j = null; }
+      if (r.ok && j && j.ok) alert("Pronto. A confirmação foi reiniciada; o sistema vai perguntar ao dono (" + (j.telefone || "número salvo") + ") na próxima rodada.");
+      else alert("Não consegui reiniciar (" + ((j && j.error) || ("http_" + r.status)) + ").");
+    } catch (e) { alert("Falha de conexão com o servidor. Tente de novo em instantes."); }
+    setReiniciando(false);
+  };
+
   // ─── IA de cadastro: cola/dita o anúncio e preenche os campos do imóvel ───
   async function organizarCadastroIA() {
     const desc = (iaTexto || "").trim();
@@ -1315,6 +1332,15 @@ export default function Form() {
       {section("Proprietário (visível só para admin) *", <>
         <div style={grid2}>{inp("Nome", "nomeProprietario")}{inpTel("Telefone *", "telefoneProprietario", telProprietarioIntl, setTelProprietarioIntl)}</div>
         {sel("Origem do nome", "nomeProprietarioOrigem", ["", "Dono falou", "Perfil do WhatsApp", "Anúncio do OLX"])}
+        {id && ehDiretorEfetivo(isAdmin) && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", margin: "4px 0 6px" }}>
+            <button type="button" onClick={reiniciarConfirmacao} disabled={reiniciando}
+              style={{ fontSize: 12, padding: "6px 12px", borderRadius: 7, border: "1px solid var(--primary)", background: "var(--primary-light)", color: "var(--primary)", cursor: "pointer" }}>
+              {reiniciando ? "Reiniciando..." : "🔄 Reiniciar confirmação"}
+            </button>
+            <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Use quando o telefone do dono estava errado: apaga a confirmação deste imóvel e o sistema confirma de novo com o número salvo.</span>
+          </div>
+        )}
         <label style={{ fontSize: 12, color: "var(--text-muted)", display: "block", margin: "10px 0 4px" }}>Outros contatos do dono (até 3 — outro número dele, esposa, filho). Valem como o dono para os agentes.</label>
         <div style={grid2}>{[0, 1, 2].map(n => { const l = form.contatosSecundarios || []; const c = l[n]; return (
           <input key={n} value={(c && (c.telefone || c)) || ""} placeholder={"Contato " + (n + 1)} style={inputBase}
