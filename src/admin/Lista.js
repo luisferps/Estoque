@@ -260,6 +260,7 @@ export default function Lista({ onLogout }) {
             ? <img src={fotoThumb} alt="" loading="lazy" />
             : <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 40, opacity: 0.35 }}>🏠</div>}
           <span className="al-badge" style={{ background: bs.bg }}>{bs.txt}</span>
+          {im.confirmacaoDono?.resultado === "sem_resposta" && <span className="al-badge" style={{ background: "rgba(217,119,6,0.95)", top: 36 }} title="O dono não respondeu a última confirmação de disponibilidade (o anúncio continua no ar)">Dono sem resposta</span>}
           {codigo && <span className="al-cod">{codigo}</span>}
         </div>
         <div className="al-card-body" onClick={() => navigate(`/admin/imovel/${im.id}`)}>
