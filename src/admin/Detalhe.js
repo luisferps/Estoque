@@ -171,6 +171,7 @@ export default function Detalhe() {
         {im.transacao && <span style={tag()}>{im.transacao}</span>}
         {im.estadoImovel && <span style={tag()}>{im.estadoImovel}</span>}
         <span style={{ ...tag(), background: STATUS_BG[status] || "var(--bg-muted)", color: STATUS_FG[status] || "var(--text-soft)", fontWeight: 600 }}>{status}</span>
+        {im.confirmacaoDono?.resultado === "sem_resposta" && <span style={{ ...tag(), background: "#fff3cd", color: "#856404", fontWeight: 600 }} title="O anúncio continua no ar; a etiqueta some quando o dono responder">Dono não respondeu a última confirmação{im.confirmacaoDono.em ? ` (${new Date(im.confirmacaoDono.em).toLocaleDateString("pt-BR")})` : ""}</span>}
         {im.condominio && <span style={tag()}>Condomínio{im.nomeCondominio ? `: ${im.nomeCondominio}` : ""}</span>}
         {im.condicoes?.map(c => <span key={c} style={tag("primary")}>{c}</span>)}
       </div>
