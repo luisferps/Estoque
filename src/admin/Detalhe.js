@@ -239,6 +239,7 @@ export default function Detalhe() {
           {row("Quartos", im.quartos)}
           {row("Suítes", im.suites)}
           {row("Garagens", im.garagens)}
+          {row("Posição do sol", im.posicaoSol)}
           {row("Valor de avaliação", formatBRL(im.valorAvaliacao))}
           {row("Valor de entrada", formatBRL(im.valorEntrada))}
           {im.tipo === "Apartamento" && row("Condomínio", formatBRL(im.valorCondominio))}

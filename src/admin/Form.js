@@ -1045,6 +1045,8 @@ export default function Form() {
         </div>
         {sel("Mobília", "mobilia", ["", "Não mobiliado", "Somente armários", "Semimobiliado", "Mobiliado"].concat(form.mobilia === "Sem mobília" ? ["Sem mobília"] : []))}
         <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Mobiliado = móveis e eletrodomésticos, pronto pra morar. Semimobiliado = alguns móveis soltos. Somente armários = só os armários fixos (armário não é mobília). Vazio = não sabemos.</p>
+        {sel("Posição do sol", "posicaoSol", ["", "Nascente", "Poente"])}
+        <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Só quando o anúncio ou o dono disser (sol da manhã = nascente, sol da tarde = poente). Não precisa perguntar ao dono. Vazio = não sabemos.</p>
         <div style={grid2}>
           {sel("Aceita pet", "aceitaPet", ["Sim", "Não"])}
           {inp("Área de lazer (o que tem)", "areaLazer", { ph: "Ex: piscina, academia, churrasqueira, salão de festas" })}
