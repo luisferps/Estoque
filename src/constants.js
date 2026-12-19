@@ -107,6 +107,7 @@ export const emptyForm = {
   latitude: "", longitude: "",
   metragem: "", metragemTotal: "", nomeProprietario: "", telefoneProprietario: "",
   nomeCaptador: "", telefoneCaptador: "", captadorUid: "", captadorEmail: "", captadores_ids: [], captadores_detalhes: [], condominio: false, nomeCondominio: "", valorCondominioMensal: "",
+  posicaoSol: "", // (Luis 18/12 20h44) nascente/poente só quando o anúncio ou o dono disser; vazio = não sabe
   declive: "", muro: null, esquina: null, // (Luis 12/12 23h) vazio = não informado retangular: false, frente: "", laterais: "", medidas: "",
   quartos: "", suites: "", garagens: "", banheiros: "", valorAvaliacao: "", valorEntrada: "", valorCondominio: "",
   valorAluguel: "", valorIPTU: "", condicoes: [], permuta: "", anuncios: {}, fotos: [],
