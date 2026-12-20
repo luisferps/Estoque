@@ -314,7 +314,7 @@ export default function Form() {
   }
   const valorFinalLoc = () => (parseFloat(form.valorAluguel) || 0) + (form.condominioIncluso ? 0 : (parseFloat(form.valorCondominio) || 0)) + (form.iptuIncluso ? 0 : (parseFloat(form.valorIPTU) || 0)) || "";
   const toggleCondicao = (c) =>
-    setForm(p => (c === "Financiamento" && !p.condicoes?.includes(c) && (p.semEscritura || p.emInventario)) ? (alert("Sem escritura ou em inventário não aceita financiamento."), p) : ({ ...p, condicoes: p.condicoes?.includes(c) ? p.condicoes.filter(x => x !== c) : [...(p.condicoes || []), c] }));
+    setForm(p => (c === "Financiamento" && !p.condicoes?.includes(c) && (p.semEscritura || p.emInventario || p.semHabitese)) ? (alert("Sem escritura, em inventário ou sem habite-se não aceita financiamento."), p) : ({ ...p, condicoes: p.condicoes?.includes(c) ? p.condicoes.filter(x => x !== c) : [...(p.condicoes || []), c] }));
   const toggleAnuncio = (canal) => {
     const atual = form.anuncios?.[canal];
     const isAuto = CANAIS_AUTO.includes(canal);
@@ -1300,10 +1300,11 @@ export default function Form() {
       </>)}
 
       {section("Documentação (interno — nunca no anúncio)", <>
-        <p style={{ margin: "0 0 8px", fontSize: 12, color: "var(--text-soft)" }}>Padrão é ter escritura (não precisa marcar). Marque só a exceção, quando o dono ou o anúncio disserem. Sem escritura ou em inventário = não aceita financiamento.</p>
+        <p style={{ margin: "0 0 8px", fontSize: 12, color: "var(--text-soft)" }}>Padrão é ter escritura (não precisa marcar). Marque só a exceção, quando o dono ou o anúncio disserem. Sem escritura, em inventário ou sem habite-se = não aceita financiamento.</p>
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>
           <label style={togStyle}><input type="checkbox" checked={!!form.semEscritura} onChange={e => { sf("semEscritura", e.target.checked); if (e.target.checked) sf("condicoes", (form.condicoes || []).filter(c => c !== "Financiamento")); }} style={cbStyle} />Não tem escritura</label>
           <label style={togStyle}><input type="checkbox" checked={!!form.emInventario} onChange={e => { sf("emInventario", e.target.checked); if (e.target.checked) sf("condicoes", (form.condicoes || []).filter(c => c !== "Financiamento")); }} style={cbStyle} />Em inventário</label>
+          <label style={togStyle}><input type="checkbox" checked={!!form.semHabitese} onChange={e => { sf("semHabitese", e.target.checked); if (e.target.checked) sf("condicoes", (form.condicoes || []).filter(c => c !== "Financiamento")); }} style={cbStyle} />Não tem habite-se</label>
         </div>
         {form.semEscritura && inp("Qual é a situação (ex.: direito de posse)", "escrituraDetalhe", { ph: "Direito de posse" })}
       </>)}
