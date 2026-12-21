@@ -375,6 +375,8 @@ export default function Form() {
         data.extras = linhasExtras.join("\n");
       }
 
+      // (Luis 20/12, lote do John) retangular esconde o campo Medidas: ele não pode ficar com texto velho escondido — passa a ser frente x laterais
+      if (data.retangular && String(data.frente || "").trim() && String(data.laterais || "").trim()) data.medidas = `${String(data.frente).replace(".", ",")} x ${String(data.laterais).replace(".", ",")} m`;
       const faltando = [];
       if (!(data.nomeProprietario || "").trim()) faltando.push("dados do proprietário");
       if (!(data.telefoneProprietario || "").trim()) faltando.push("telefone do proprietário");
