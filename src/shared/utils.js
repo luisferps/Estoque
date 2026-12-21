@@ -239,7 +239,7 @@ export function gerarDescricao(form) {
   if (form.extras) {
     // não repetir o valor de venda: extras às vezes traz "Venda: R$..." ou "R$ ..." (já sai abaixo)
     const ehLinhaPreco = (l) => /^-?\s*(venda|[áa]gio|valor de venda|pre[çc]o)\b/i.test(l) || /^-?\s*r\$\s*\d/i.test(l);
-    // (Luis 11/12) sem repetição: o que já saiu numa linha acima (redondezas, condomínio...), ágio/assumir financiamento (sai embaixo), balão (sai embaixo) e quadra/lote (endereço) não entram
+    // (Luis 11/12) sem repetição: o que já saiu numa linha acima (redondezas, condomínio...), ágio/assumir financiamento (sai embaixo), balão (nunca vai pro anúncio, Luis 20/12) e quadra/lote (endereço) não entram
     const chave = l => String(l).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^[-•\s]+/, "").replace(/[^a-z0-9 ]/g, "").trim();
     const ja = new Set(linhas.map(chave));
     const fora = l => ehLinhaPreco(l) || /^-?\s*[áa]gio\s*\/|assumir (o )?financiamento/i.test(l) || /bal[ãa]o|intermedi[áa]ri/i.test(l) || /\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(l);
@@ -260,7 +260,7 @@ export function gerarDescricao(form) {
       if (parseFloat(form.agioSaldoDevedor)) linhas.push(`Saldo devedor: ${formatBRL(form.agioSaldoDevedor)}`);
       const totalAgio = (parseFloat(form.preco) || 0) + (parseFloat(form.agioSaldoDevedor) || 0);
       if (totalAgio) linhas.push(`Valor total: ${formatBRL(totalAgio)}`);
-      if (form.agioBalao && String(form.agioBalao).trim()) linhas.push(/^n[ãa]o/i.test(form.agioBalao) ? "Não tem balão" : String(form.agioBalao).trim().replace(/^./, c => c.toUpperCase()));
+      // (Luis 20/12 23h08) balão nunca vai pro anúncio, tendo ou não (substitui a regra de 11/12): fica só no cadastro interno
     }
     if (parseFloat(form.valorAvaliacao)) linhas.push(`Avaliado em ${formatBRL(form.valorAvaliacao)}`);
     if (parseFloat(form.valorEntrada)) linhas.push(`Entrada: ${formatBRL(form.valorEntrada)}`);
