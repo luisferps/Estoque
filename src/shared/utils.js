@@ -229,11 +229,12 @@ export function gerarDescricao(form) {
     if (form.muro && !/mur(o|ad)/i.test(exT)) linhas.push("- Murado");
     if (form.esquina && !/esquina/i.test(exT)) linhas.push("- Esquina");
   }
-  if (form.condominio && form.nomeCondominio) linhas.push(/^\s*(condom[íi]nio|cond\.)/i.test(form.nomeCondominio) ? `- ${form.nomeCondominio}` : `- Condomínio: ${form.nomeCondominio}`); // (Luis 09/12) não repetir "Condomínio"
+  const _sa = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^\s*(condominio|cond\.?)\s+/, "").trim(); // (Luis 20/12, lote do Jairo) nome do condomínio já no título ou no setor não repete
+  if (form.condominio && form.nomeCondominio && !(_sa(form.titulo).includes(_sa(form.nomeCondominio)) || _sa(form.bairro) === _sa(form.nomeCondominio))) linhas.push(/^\s*(condom[íi]nio|cond\.)/i.test(form.nomeCondominio) ? `- ${form.nomeCondominio}` : `- Condomínio: ${form.nomeCondominio}`); // (Luis 09/12) não repetir "Condomínio"
   if (form.estadoImovel === "Imóvel Novo") linhas.push(`- ${form.estadoImovel}`);
   // Redondezas: o que tem por perto (cada linha vira um tópico).
   if (form.redondezas) {
-    linhas.push(...String(form.redondezas).split("\n").map(x => x.trim()).filter(Boolean).map(l => l.startsWith("-") ? l : `- ${l}`));
+    linhas.push(...String(form.redondezas).split("\n").map(x => x.trim()).filter(Boolean).filter(l => !/^-?\s*(o\s+)?condom[íi]nio\s+(fica\s+|est[áa]\s+|localizado\s+)?(em frente|de frente|pr[óo]ximo|perto|ao lado|na |no |à |a )/i.test(l)).map(l => l.startsWith("-") ? l : `- ${l}`)); // (Luis 20/12) onde fica o condomínio não interessa: só o que é do lote
   }
   if (form.extras) {
     // não repetir o valor de venda: extras às vezes traz "Venda: R$..." ou "R$ ..." (já sai abaixo)
