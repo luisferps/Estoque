@@ -377,6 +377,8 @@ export default function Form() {
 
       // (Luis 20/12, lote do John) retangular esconde o campo Medidas: ele não pode ficar com texto velho escondido — passa a ser frente x laterais
       if (data.retangular && String(data.frente || "").trim() && String(data.laterais || "").trim()) data.medidas = `${String(data.frente).replace(".", ",")} x ${String(data.laterais).replace(".", ",")} m`;
+      // (Luis 20/12 23h08) balão nunca no anúncio, venha a linha de onde vier
+      if (data.descricao) data.descricao = String(data.descricao).split("\n").filter(l => !/bal[ãa]o|parcela intermedi[áa]ria|intermedi[áa]rias?\b/i.test(l)).join("\n");
       const faltando = [];
       if (!(data.nomeProprietario || "").trim()) faltando.push("dados do proprietário");
       if (!(data.telefoneProprietario || "").trim()) faltando.push("telefone do proprietário");
@@ -1233,7 +1235,7 @@ export default function Form() {
                 <div style={{ flex: "1 1 160px" }}>{inp("Saldo devedor (R$)", "agioSaldoDevedor", { type: "number" })}</div>
               </div>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-                <div style={{ flex: "1 1 100%" }}>{inp("Balão (vai pro anúncio: \"Não tem\" ou \"Faltam N balões de R$ X\")", "agioBalao")}</div>
+                <div style={{ flex: "1 1 100%" }}>{inp("Balão (interno — não vai pro anúncio: \"Não tem\" ou \"Faltam N balões de R$ X\")", "agioBalao")}</div>
               </div>
               <p style={{ margin: "8px 0 6px", fontSize: 12, color: "var(--text-muted, #666)" }}>Só pra consulta interna (nunca vai pro anúncio):</p>
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
