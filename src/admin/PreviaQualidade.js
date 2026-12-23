@@ -36,6 +36,21 @@ export default function PreviaQualidade({ form, isLote }) {
   if (!temArea) avisos.push("Sem metragem informada");
   if (!(form.latitude && form.longitude)) avisos.push("Sem coordenadas — serão buscadas ao salvar");
 
+  // (Luis 23/12 03h53) anúncio completo: o que falta pra ficha ficar cheia (não bloqueia; ajuda o portal e o casamento)
+  const ehConstruido = !isLote;
+  const temCond = /condom|apart|cobert|flat/i.test(form.tipo || "") || !!form.nomeCondominio;
+  const completo = [
+    ["fotos (5 ou mais)", nFotos >= 5],
+    ["descrição completa", descLen >= 500],
+    ["metragem", temArea],
+    ["CEP", cepLimpo.length === 8],
+    ["IPTU", !!parseFloat(form.valorIPTU) || form.iptuIncluso === true],
+    ...(ehConstruido ? [["quartos", !!parseInt(form.quartos)], ["banheiros", !!parseInt(form.banheiros)], ["vagas", form.garagens !== "" && form.garagens != null], ["características do imóvel", (form.caracImovel || []).length > 0]] : [["declive", !!form.declive], ["asfalto, água e esgoto", form.asfalto != null && form.agua != null && form.esgoto != null]]),
+    ...(temCond ? [["características do condomínio", (form.caracCondominio || []).length > 0]] : []),
+  ];
+  const notaCompleto = Math.round((completo.filter(c => c[1]).length / completo.length) * 10);
+  const faltaCompleto = completo.filter(c => !c[1]).map(c => c[0]);
+
   const tituloPreview = (form.titulo || "").trim() || `${form.tipo || "Imóvel"}${form.bairro ? " em " + form.bairro : ""}`;
   const precoPreview = isVenda ? parseFloat(form.preco) : parseFloat(form.valorAluguel);
 
@@ -56,6 +71,13 @@ export default function PreviaQualidade({ form, isLote }) {
 
       {aberto && (
         <div style={{ padding: 14 }}>
+          <div style={{ border: "1px solid var(--border-soft)", borderRadius: 10, padding: "10px 12px", marginBottom: 14 }}>
+            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+              <span style={{ fontSize: 13, fontWeight: 600 }}>Anúncio completo</span>
+              <span style={{ fontSize: 22, fontWeight: 700, color: notaCompleto >= 8 ? "#16a34a" : notaCompleto >= 5 ? "#d97706" : "#dc2626" }}>{notaCompleto}/10</span>
+            </div>
+            {faltaCompleto.length > 0 && <p style={{ margin: "6px 0 0", fontSize: 12, color: "var(--text-muted)" }}>Falta: {faltaCompleto.join(" · ")}</p>}
+          </div>
           {/* Prévia visual */}
           <div style={{ border: "1px solid var(--border-soft)", borderRadius: 10, overflow: "hidden", marginBottom: 14 }}>
             <div style={{ height: 120, background: "var(--bg-muted)", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>

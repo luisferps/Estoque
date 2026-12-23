@@ -199,6 +199,17 @@ export default function Form() {
 
   const sf = (key, val) => setForm(p => ({ ...p, [key]: val }));
 
+  // (Luis 23/12 03h53) características em caixinhas: a lista oficial vem de /caracteristicas.json (fonte única, também lida pelos feeds e pelo servidor)
+  const [carac, setCarac] = useState(null);
+  useEffect(() => {
+    let vivo = true;
+    fetch("/caracteristicas.json").then(r => (r.ok ? r.json() : null)).then(j => { if (vivo && j) setCarac(j); }).catch(() => { if (vivo) setCarac({ imovel: [], imovelOutras: [], condominio: {}, condominioOutras: [], terreno: { solo: [], face: [] }, categorias: [] }); });
+    return () => { vivo = false; };
+  }, []);
+  const alternarCarac = (campo, item) => setForm(p => { const l = Array.isArray(p[campo]) ? p[campo] : []; return { ...p, [campo]: l.includes(item) ? l.filter(x => x !== item) : [...l, item] }; });
+  const categoriasDoTipo = (() => { const t = String(form.tipo || "").toLowerCase(); const c = ((carac && carac.categorias) || []).find(x => new RegExp(x.tipo).test(t)); return c ? c.opcoes : []; })();
+  const temAndar = /apart|cobert|flat|kitnet|studio|loft|sala/i.test(form.tipo || "");
+
   // (Luis 15/12, caso 11 Diego) botão "Reiniciar confirmação": telefone do dono estava errado → zera a confirmação deste imóvel
   // e a rotina da carteira confirma de novo com o número salvo, na próxima rodada do horário.
   const [reiniciando, setReiniciando] = useState(false);
@@ -430,6 +441,8 @@ export default function Form() {
         });
         if (coords) { data.latitude = coords.latitude; data.longitude = coords.longitude; }
       }
+      // (Luis 23/12 03h53) a área de lazer em texto passa a sair das caixinhas do condomínio (o atendente continua lendo esse texto)
+      if (Array.isArray(data.caracCondominio) && data.caracCondominio.length) data.areaLazer = data.caracCondominio.join(", ");
       await salvarImovelBackend(id, data);
       navigate("/admin");
     } catch (e) { alert("Erro: " + e.message); }
@@ -649,6 +662,36 @@ export default function Form() {
       </select>
     </div>
   );
+
+  const caixinhas = (campo, itens, colunas) => (
+    <div style={{ display: "grid", gridTemplateColumns: colunas || "repeat(auto-fill, minmax(170px, 1fr))", gap: "6px 14px", marginBottom: 10 }}>
+      {itens.map(it => (
+        <label key={it} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14, cursor: "pointer" }}>
+          <input type="checkbox" checked={(form[campo] || []).includes(it)} onChange={() => alternarCarac(campo, it)} style={cbStyle} />{it}
+        </label>
+      ))}
+    </div>
+  );
+  // "Outras": busca na lista fechada; o que for marcado vira etiqueta (toque tira)
+  const outras = (campo, lista, idLista) => {
+    const marcadas = (form[campo] || []).filter(x => lista.includes(x));
+    return (
+      <div style={{ marginBottom: 6 }}>
+        <label style={labelStyle}>Outras características</label>
+        <input list={idLista} placeholder="Digite e escolha (lista fechada)" style={{ ...inputBase, maxWidth: 360 }}
+          onChange={e => { const v = e.target.value; if (lista.includes(v)) { if (!(form[campo] || []).includes(v)) alternarCarac(campo, v); e.target.value = ""; } }} />
+        <datalist id={idLista}>{lista.map(x => <option key={x} value={x} />)}</datalist>
+        {marcadas.length > 0 && (
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+            {marcadas.map(x => (
+              <button type="button" key={x} onClick={() => alternarCarac(campo, x)}
+                style={{ padding: "4px 10px", borderRadius: 999, border: "1px solid var(--primary)", background: "var(--primary-light)", color: "var(--primary)", fontSize: 12, cursor: "pointer" }}>{x} ×</button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   const section = (title, children) => (
     <div style={sectionBox}>
@@ -937,58 +980,6 @@ export default function Form() {
       <div style={{ flex: "1 1 600px", minWidth: 0 }}>
 
 
-      {section("Fotos", <>
-        <input ref={fileRef} type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.heic,.heif,.zip,application/zip,application/x-zip-compressed" multiple onChange={addFotos} style={{ display: "none" }} />
-        <button onClick={() => fileRef.current.click()} disabled={uploading}
-          style={{ padding: "9px 18px", borderRadius: 8, border: "1px dashed var(--border-soft)", background: uploading ? "var(--bg-muted)" : "var(--bg-input)", color: "var(--text)", cursor: uploading ? "default" : "pointer", fontSize: 13, marginBottom: 12 }}>
-          {uploading ? "Enviando fotos..." : "+ Adicionar fotos (ou .zip)"}
-        </button>
-        {(form.fotos || []).length >= 2 && (
-          <button onClick={organizarFotosIA} disabled={organizando || uploading}
-            style={{ padding: "9px 18px", borderRadius: 8, border: "1px solid var(--primary)", background: (organizando || uploading) ? "var(--bg-muted)" : "var(--primary-light)", color: "var(--primary)", cursor: (organizando || uploading) ? "default" : "pointer", fontSize: 13, marginBottom: 12, marginLeft: 8 }}>
-            {organizando ? "Organizando com IA..." : "✨ Organizar fotos com IA"}
-          </button>
-        )}
-        {organizando && <p style={{ margin: "0 0 12px", fontSize: 11, color: "var(--text-muted)" }}>A IA está olhando as fotos e definindo a melhor ordem (capa + passeio lógico)...</p>}
-        <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12, flexWrap: "wrap" }}>
-          <input
-            type="text"
-            value={urlDrive}
-            onChange={e => setUrlDrive(e.target.value)}
-            placeholder="🔗 Cole o link da pasta do Google Drive..."
-            style={{ ...inputBase, flex: "1 1 260px", fontSize: 13 }}
-            disabled={importandoDrive}
-          />
-          <button
-            onClick={importarDrive}
-            disabled={importandoDrive || !urlDrive.trim()}
-            style={{
-              padding: "9px 16px", borderRadius: 8,
-              border: "1px solid #4285f4",
-              background: importandoDrive || !urlDrive.trim() ? "var(--bg-muted)" : "rgba(66,133,244,0.12)",
-              color: importandoDrive || !urlDrive.trim() ? "var(--text-muted)" : "#4285f4",
-              cursor: importandoDrive || !urlDrive.trim() ? "default" : "pointer",
-              fontSize: 13, fontWeight: 600, whiteSpace: "nowrap"
-            }}>
-            {importandoDrive ? "Importando..." : "📥 Importar do Drive"}
-          </button>
-        </div>
-        {importandoDrive && <p style={{ margin: "0 0 12px", fontSize: 11, color: "var(--text-muted)" }}>Baixando as fotos do Drive e enviando ao Cloudinary... aguarde.</p>}
-        {/* Prévia ampliada da foto */}
-        {previaFoto && (
-          <div onClick={() => setPreviaFoto(null)}
-            style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.88)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", cursor: "zoom-out" }}>
-            <img src={previaFoto} alt="" style={{ maxWidth: "92vw", maxHeight: "88vh", borderRadius: 12, objectFit: "contain", boxShadow: "0 20px 60px rgba(0,0,0,0.6)" }} />
-            <button onClick={() => setPreviaFoto(null)}
-              style={{ position: "absolute", top: 16, right: 16, background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", fontSize: 28, cursor: "pointer", borderRadius: "50%", width: 44, height: 44, lineHeight: 1 }}>×</button>
-            <p style={{ position: "absolute", bottom: 16, color: "rgba(255,255,255,0.6)", fontSize: 13 }}>Clique em qualquer lugar para fechar</p>
-          </div>
-        )}
-        <FotosGrid fotos={form.fotos || []} onChange={fs => sf("fotos", fs)} onRemove={i => sf("fotos", form.fotos.filter((_, idx) => idx !== i))} onPrevia={setPreviaFoto}
-          bloqueio={{ cliente: form.naoEnviarCliente || [], corretor: form.naoEnviarCorretor || [] }}
-          onBloqueio={(url, quem) => { const k = quem === "cliente" ? "naoEnviarCliente" : "naoEnviarCorretor"; const l = Array.isArray(form[k]) ? form[k] : []; sf(k, l.includes(url) ? l.filter(u => u !== url) : [...l, url]); }} />
-      </>)}
-
       {section("Informações gerais", <>
         <div style={{ marginBottom: 16, padding: 14, borderRadius: 10, border: "1px solid var(--primary)", background: "var(--primary-light)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
@@ -1041,26 +1032,33 @@ export default function Form() {
       </>)}
 
       {(isConstrucao || isRural) && section("Detalhes da construção", <>
-        <div style={grid2}>
+        {categoriasDoTipo.length > 0 && sel("Categoria", "categoria", ["", ...categoriasDoTipo])}
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${temAndar ? 5 : 4}, minmax(0, 1fr))`, gap: 10 }}>
           {inp("Quartos", "quartos", { type: "number" })}
           {inp("Suítes", "suites", { type: "number" })}
-          {inp("Garagens", "garagens", { type: "number" })}
           {inp("Banheiros", "banheiros", { type: "number" })}
+          {inp("Vagas", "garagens", { type: "number" })}
+          {temAndar && inp("Andar", "andar", { type: "number" })}
         </div>
-        {sel("Mobília", "mobilia", ["", "Não mobiliado", "Somente armários", "Semimobiliado", "Mobiliado"].concat(form.mobilia === "Sem mobília" ? ["Sem mobília"] : []))}
-        <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Mobiliado = móveis e eletrodomésticos, pronto pra morar. Semimobiliado = alguns móveis soltos. Somente armários = só os armários fixos (armário não é mobília). Vazio = não sabemos.</p>
+        {(form.quartos || form.banheiros || form.garagens || form.metragem) && (
+          <p style={{ margin: "-6px 0 12px", fontSize: 12, color: "var(--text-soft)" }}>No anúncio: {[form.quartos && `${form.quartos} quarto${Number(form.quartos) > 1 ? "s" : ""}${form.suites ? ` (${form.suites} suíte${Number(form.suites) > 1 ? "s" : ""})` : ""}`, form.banheiros && `${form.banheiros} banheiro${Number(form.banheiros) > 1 ? "s" : ""}`, form.garagens && `${form.garagens} vaga${Number(form.garagens) > 1 ? "s" : ""}`, form.metragem && `${form.metragem} m²`].filter(Boolean).join(" · ")}</p>
+        )}
+        <div style={grid2}>
+          {sel("Mobília", "mobilia", ["", "Não mobiliado", "Somente armários", "Semimobiliado", "Mobiliado"].concat(form.mobilia === "Sem mobília" ? ["Sem mobília"] : []))}
+          {sel("Aceita pet", "aceitaPet", ["Sim", "Não"])}
+        </div>
+        <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Mobiliado = móveis e eletrodomésticos, pronto pra morar. Semimobiliado = alguns móveis soltos. Somente armários = só os armários fixos (armário não é mobília). Pet: padrão é Sim; só "Não" se o dono disser que não aceita.</p>
         {sel("Posição do sol", "posicaoSol", ["", "Nascente", "Poente"])}
         <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Só quando o anúncio ou o dono disser (sol da manhã = nascente, sol da tarde = poente). Não precisa perguntar ao dono. Vazio = não sabemos.</p>
-        <div style={grid2}>
-          {sel("Aceita pet", "aceitaPet", ["Sim", "Não"])}
-          {inp("Área de lazer (o que tem)", "areaLazer", { ph: "Ex: piscina, academia, churrasqueira, salão de festas" })}
-        </div>
-        <p style={{ margin: "-8px 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Pet: padrão é Sim; só "Não" se o dono disser que não aceita. Área de lazer: vazio = não sabemos (o atendente diz que vai confirmar).</p>
       </>)}
 
       {(isLote || isRural) && section("Detalhes do terreno", <>
-        {sel("Declive", "declive", ["", "Plano", "Lateral", "Fundo", "Frente"])}
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>{tri("Asfalto", "asfalto")}{tri("Água", "agua")}{tri("Esgoto", "esgoto")}</div>
+        <div style={grid2}>
+          {sel("Declive", "declive", ["", "Plano", "Lateral", "Fundo", "Frente"])}
+          {sel("Face (frente para)", "face", ["", ...((carac && carac.terreno && carac.terreno.face) || ["Norte", "Sul", "Leste", "Oeste"])])}
+        </div>
+        {sel("Solo", "solo", ["", ...((carac && carac.terreno && carac.terreno.solo) || ["Arenoso", "Argiloso"])])}
+        <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>{tri("Asfalto", "asfalto")}{tri("Água", "agua")}{tri("Esgoto", "esgoto")}{tri("Energia", "energia")}{tri("Gás encanado", "gasEncanado")}</div>
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>{tri("Muro", "muro")}{tri("Esquina", "esquina")}{tog("Retangular", "retangular")}</div>
         {form.retangular
           ? <div style={grid2}>{inp("Frente (m)", "frente", { type: "number" })}{inp("Laterais (m)", "laterais", { type: "number" })}</div>
@@ -1144,6 +1142,32 @@ export default function Form() {
             Coordenada ajustada à mão (trava o geocoder — não recalcula ao salvar)
           </label>
         </div>
+      </>)}
+
+      {(isConstrucao || isRural) && carac && section("Características do imóvel", <>
+        {caixinhas("caracImovel", carac.imovel || [])}
+        {outras("caracImovel", carac.imovelOutras || [], "lista-carac-imovel")}
+      </>)}
+
+      {temCondominio && carac && section("Condomínio", <>
+        {isConstrucao && (
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }}>
+            {inp("Andares do prédio", "predioAndares", { type: "number" })}
+            {inp("Unidades por andar", "predioUnidadesAndar", { type: "number" })}
+            {inp("Torres", "predioTorres", { type: "number" })}
+            {inp("Ano de construção", "predioAno", { type: "number" })}
+          </div>
+        )}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 16 }}>
+          {Object.entries(carac.condominio || {}).map(([grupo, itens]) => (
+            <div key={grupo}>
+              <p style={{ margin: "0 0 6px", fontSize: 12, fontWeight: 600, color: "var(--text-soft)" }}>{grupo}</p>
+              {caixinhas("caracCondominio", itens, "1fr")}
+            </div>
+          ))}
+        </div>
+        {outras("caracCondominio", carac.condominioOutras || [], "lista-carac-condominio")}
+        <p style={{ margin: "0 0 6px", fontSize: 12, color: "var(--text-soft)" }}>Nada marcado = não sabemos (o atendente diz que vai confirmar).</p>
       </>)}
 
       {section(isLocacao ? "Valores da locação" : "Valores e condições comerciais", <>
@@ -1334,6 +1358,58 @@ export default function Form() {
         </div>
         <textarea value={form.descricao || ""} onChange={e => sf("descricao", e.target.value)} placeholder="Clique em 'Gerar automaticamente' ou escreva manualmente..." rows={10}
           style={{ ...inputBase, resize: "vertical", lineHeight: 1.6 }} />
+      </>)}
+
+      {section("Fotos", <>
+        <input ref={fileRef} type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.heic,.heif,.zip,application/zip,application/x-zip-compressed" multiple onChange={addFotos} style={{ display: "none" }} />
+        <button onClick={() => fileRef.current.click()} disabled={uploading}
+          style={{ padding: "9px 18px", borderRadius: 8, border: "1px dashed var(--border-soft)", background: uploading ? "var(--bg-muted)" : "var(--bg-input)", color: "var(--text)", cursor: uploading ? "default" : "pointer", fontSize: 13, marginBottom: 12 }}>
+          {uploading ? "Enviando fotos..." : "+ Adicionar fotos (ou .zip)"}
+        </button>
+        {(form.fotos || []).length >= 2 && (
+          <button onClick={organizarFotosIA} disabled={organizando || uploading}
+            style={{ padding: "9px 18px", borderRadius: 8, border: "1px solid var(--primary)", background: (organizando || uploading) ? "var(--bg-muted)" : "var(--primary-light)", color: "var(--primary)", cursor: (organizando || uploading) ? "default" : "pointer", fontSize: 13, marginBottom: 12, marginLeft: 8 }}>
+            {organizando ? "Organizando com IA..." : "✨ Organizar fotos com IA"}
+          </button>
+        )}
+        {organizando && <p style={{ margin: "0 0 12px", fontSize: 11, color: "var(--text-muted)" }}>A IA está olhando as fotos e definindo a melhor ordem (capa + passeio lógico)...</p>}
+        <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12, flexWrap: "wrap" }}>
+          <input
+            type="text"
+            value={urlDrive}
+            onChange={e => setUrlDrive(e.target.value)}
+            placeholder="🔗 Cole o link da pasta do Google Drive..."
+            style={{ ...inputBase, flex: "1 1 260px", fontSize: 13 }}
+            disabled={importandoDrive}
+          />
+          <button
+            onClick={importarDrive}
+            disabled={importandoDrive || !urlDrive.trim()}
+            style={{
+              padding: "9px 16px", borderRadius: 8,
+              border: "1px solid #4285f4",
+              background: importandoDrive || !urlDrive.trim() ? "var(--bg-muted)" : "rgba(66,133,244,0.12)",
+              color: importandoDrive || !urlDrive.trim() ? "var(--text-muted)" : "#4285f4",
+              cursor: importandoDrive || !urlDrive.trim() ? "default" : "pointer",
+              fontSize: 13, fontWeight: 600, whiteSpace: "nowrap"
+            }}>
+            {importandoDrive ? "Importando..." : "📥 Importar do Drive"}
+          </button>
+        </div>
+        {importandoDrive && <p style={{ margin: "0 0 12px", fontSize: 11, color: "var(--text-muted)" }}>Baixando as fotos do Drive e enviando ao Cloudinary... aguarde.</p>}
+        {/* Prévia ampliada da foto */}
+        {previaFoto && (
+          <div onClick={() => setPreviaFoto(null)}
+            style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.88)", zIndex: 9999, display: "flex", alignItems: "center", justifyContent: "center", cursor: "zoom-out" }}>
+            <img src={previaFoto} alt="" style={{ maxWidth: "92vw", maxHeight: "88vh", borderRadius: 12, objectFit: "contain", boxShadow: "0 20px 60px rgba(0,0,0,0.6)" }} />
+            <button onClick={() => setPreviaFoto(null)}
+              style={{ position: "absolute", top: 16, right: 16, background: "rgba(255,255,255,0.15)", border: "none", color: "#fff", fontSize: 28, cursor: "pointer", borderRadius: "50%", width: 44, height: 44, lineHeight: 1 }}>×</button>
+            <p style={{ position: "absolute", bottom: 16, color: "rgba(255,255,255,0.6)", fontSize: 13 }}>Clique em qualquer lugar para fechar</p>
+          </div>
+        )}
+        <FotosGrid fotos={form.fotos || []} onChange={fs => sf("fotos", fs)} onRemove={i => sf("fotos", form.fotos.filter((_, idx) => idx !== i))} onPrevia={setPreviaFoto}
+          bloqueio={{ cliente: form.naoEnviarCliente || [], corretor: form.naoEnviarCorretor || [] }}
+          onBloqueio={(url, quem) => { const k = quem === "cliente" ? "naoEnviarCliente" : "naoEnviarCorretor"; const l = Array.isArray(form[k]) ? form[k] : []; sf(k, l.includes(url) ? l.filter(u => u !== url) : [...l, url]); }} />
       </>)}
 
       {section("Proprietário (visível só para admin) *", <>
