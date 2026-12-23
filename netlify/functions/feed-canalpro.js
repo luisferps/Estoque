@@ -9,7 +9,7 @@ const { comCache } = require("./_cache");
 const { getDb, registrarPull } = require("./_firebase");
 const {
   cdata, normalizeImageUrl, toInt, toMetros, isDisponivelEstrito, apareceNosPortais, temFlagAnuncio,
-  carregarTiposCentral, acharTipoCentral, caracteristicasImovel,
+  carregarTiposCentral, acharTipoCentral, caracteristicasImovel, ruaParaPortal,
 } = require("./_helpers");
 
 const BASE_URL = "https://inerente.com.br";
@@ -370,14 +370,15 @@ function buildListing(imovel, tiposCentral) {
   const numeroEndereco = String(imovel.numero || "").trim() || "1";
 
   const enderecoPartes = [];
-  if (imovel.endereco) enderecoPartes.push(`        <Address>${cdata(imovel.endereco)}</Address>`);
+  const ruaPortal = ruaParaPortal(imovel.endereco); // (Luis 23/12 03h27) só a rua, sem quadra, lote, apartamento nem link
+  if (ruaPortal) enderecoPartes.push(`        <Address>${cdata(ruaPortal)}</Address>`);
   enderecoPartes.push(`        <StreetNumber>${cdata(numeroEndereco)}</StreetNumber>`);
   enderecoPartes.push(`        <PostalCode>${cepValidoOuFallback(imovel, cidade)}</PostalCode>`);
   if (imovel.latitude && imovel.longitude && coordenadaEmGoias(imovel.latitude, imovel.longitude)) {
     enderecoPartes.push(`        <Latitude>${imovel.latitude}</Latitude>`);
     enderecoPartes.push(`        <Longitude>${imovel.longitude}</Longitude>`);
   }
-  const displayAddress = imovel.endereco ? "All" : "Neighborhood";
+  const displayAddress = ruaPortal ? "Street" : "Neighborhood"; // rua sem o número (o número vai "1" só pelo critério de qualidade)
 
   // Fotos (máximo 30, primeira é a destaque)
   const mediaItems = fotos.slice(0, 30).map((url, i) => {

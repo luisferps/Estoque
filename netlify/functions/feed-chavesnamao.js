@@ -9,7 +9,7 @@ const { comCache } = require("./_cache");
 const { getDb, registrarPull } = require("./_firebase");
 const {
   cdata, normalizeImageUrl, toFloat, toInt, toMetros, isDisponivelEstrito, apareceNosPortais, temFlagAnuncio,
-  carregarTiposCentral, acharTipoCentral, caracteristicasImovel,
+  carregarTiposCentral, acharTipoCentral, caracteristicasImovel, ruaParaPortal,
 } = require("./_helpers");
 
 const BASE_URL = "https://inerente.com.br";
@@ -247,7 +247,7 @@ function buildImovel(imovel, tiposCentral) {
             <cidade>${cdata(cidade)}</cidade>
             <bairro>${cdata(bairro)}</bairro>
             <cep>${cep}</cep>
-            <endereco>${cdata(imovel.endereco || "")}</endereco>
+            <endereco>${cdata(ruaParaPortal(imovel.endereco))}</endereco>
             <numero>${cdata(numeroEndereco)}</numero>
             <complemento></complemento>
             <descritivo>${cdata(descritivo)}</descritivo>

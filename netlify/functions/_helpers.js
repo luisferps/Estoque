@@ -242,7 +242,20 @@ function caracteristicasImovel(imovel) {
   };
 }
 
+// (Luis 23/12/2026 03h27) anúncio nos portais leva só o nome da rua: nunca quadra, lote,
+// número de apartamento, edifício, bloco, esquina ou link do mapa (o campo "endereço" do
+// cadastro é interno e tem tudo isso; o Chaves na Mão mostrava inteiro).
+function ruaParaPortal(endereco) {
+  let t = String(endereco || "").replace(/https?:\/\/\S+/gi, " ").replace(/\b(maps\.app\.goo\.gl|goo\.gl)\/\S*/gi, " ");
+  t = t.split(/[,;\n(]/)[0];
+  const corte = t.search(/\s(-\s)?(q(d|uadra)?\.?\s*[0-9a-z]{1,4}\b|quadra\b|l(t|ote|otes)?\.?\s*\d|lote|lotes|esq\b|esq\.|esquina|ap(to|t)?\.?\s*\d|apartamento|casa\s*\d|bloco|torre|ed\.|ed\s|edif|cond\.|condom[ií]nio|n[º°o]\.?\s*\d|s\/n)/i);
+  if (corte > 0) { const cortado = t.slice(0, corte); if (!/^\s*(rua|r\.|avenida|av\.?|alameda|al\.|pra[çc]a|via|travessa|rodovia|estrada|viela)\s*$/i.test(cortado)) t = cortado; } // "Rua Q 5" é nome de rua, não quadra
+  t = t.replace(/\s+/g, " ").replace(/[\s\-–,.]+$/, "").trim();
+  return /[a-zà-ú]/i.test(t) ? t : "";
+}
+
 module.exports = {
+  ruaParaPortal,
   xmlEscape,
   cdata,
   normalizeImageUrl,
