@@ -1149,8 +1149,8 @@ export default function Form() {
         {outras("caracImovel", carac.imovelOutras || [], "lista-carac-imovel")}
       </>)}
 
-      {temCondominio && carac && section("Condomínio", <>
-        {isConstrucao && (
+      {(temCondominio || isConstrucao) && carac && section(temCondominio ? "Condomínio" : "Lazer e segurança", <>
+        {isConstrucao && temCondominio && (
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 10 }}>
             {inp("Andares do prédio", "predioAndares", { type: "number" })}
             {inp("Unidades por andar", "predioUnidadesAndar", { type: "number" })}

@@ -46,7 +46,7 @@
     "Piscina": "piscina",
     "Playground": "playground|parquinho",
     "Quadra de tênis": "t[eê]nis",
-    "Quadra poliesportiva": "quadra(?! de (t[eê]nis|squash))",
+    "Quadra poliesportiva": "quadras? (poliesportivas?|esportivas?|de esportes?|de futebol|de areia|coberta|de basquete|de v[oô]lei)",
     "Salão de festas": "sal[aã]o de festa",
     "Salão de jogos": "sal[aã]o de jogos|jogos",
     "Brinquedoteca": "brinquedoteca",
