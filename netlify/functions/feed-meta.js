@@ -12,7 +12,7 @@ const { comCache } = require("./_cache");
 const { getDb, registrarPull } = require("./_firebase");
 const {
   xmlEscape, cdata, normalizeImageUrl, toInt, toMetros, isDisponivel, apareceNosPortais, temFlagAnuncio,
-  carregarTiposCentral, acharTipoCentral,
+  carregarTiposCentral, acharTipoCentral, ruaParaPortal,
 } = require("./_helpers");
 
 const BASE_URL = "https://inerente.com.br";
@@ -135,7 +135,7 @@ function buildItem(imovel, tiposCentral) {
   const quartos = toInt(imovel.quartos);
   const banheiros = toInt(imovel.banheiros) || (quartos > 0 ? quartos : 0);
   const area = toMetros(imovel.metragem) || toMetros(imovel.metragemTotal);
-  const enderecoCompleto = [imovel.endereco, bairro, cidade, uf].filter(Boolean).join(", ");
+  const enderecoCompleto = [ruaParaPortal(imovel.endereco), bairro, cidade, uf].filter(Boolean).join(", ");
 
   // Imagens adicionais (até 19 extras = 20 total)
   const imagensAdicionais = fotos.slice(1, 20).map((url) =>
