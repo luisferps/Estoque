@@ -1357,7 +1357,7 @@ export default function Form() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
           <label style={{ fontSize: 13, color: "var(--text-soft)" }}>Descrição completa (editável)</label>
-          <button onClick={() => sf("descricao", gerarDescricao(form))}
+          <button onClick={() => sf("descricao", gerarDescricao(form, carac))}
             style={{ fontSize: 12, padding: "4px 12px", borderRadius: 7, border: "1px solid var(--primary)", background: "var(--primary-light)", color: "var(--primary)", cursor: "pointer" }}>
             Gerar automaticamente
           </button>
