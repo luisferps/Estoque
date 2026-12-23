@@ -290,6 +290,12 @@ export default function Form() {
         setTxt("medidas", fi.medidas);
         setTxt("permuta", fi.permuta);
         if (condIA.length) nf.condicoes = Array.from(new Set([...(f.condicoes || []), ...condIA]));
+        // (Luis 23/12 05h33) a IA já devolve as caixinhas da lista oficial; junta com o que estava marcado
+        ["caracImovel", "caracCondominio"].forEach(k => { if (Array.isArray(fi[k]) && fi[k].length) nf[k] = Array.from(new Set([...(f[k] || []), ...fi[k]])); });
+        if (["Mobiliado", "Semimobiliado", "Somente armários", "Não mobiliado"].includes(fi.mobilia) && !f.mobilia) nf.mobilia = fi.mobilia;
+        setTxt("categoria", fi.categoria, true);
+        setNum("andar", fi.andar);
+        setNum("predioAno", fi.predioAno);
         const extrasIA = extrasParaTexto(fi.extras).trim();
         if (extrasIA) {
           const atuais = String(f.extras || "").trim();
@@ -1351,7 +1357,7 @@ export default function Form() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
           <label style={{ fontSize: 13, color: "var(--text-soft)" }}>Descrição completa (editável)</label>
-          <button onClick={() => sf("descricao", gerarDescricao(form))}
+          <button onClick={() => sf("descricao", gerarDescricao(form, carac))}
             style={{ fontSize: 12, padding: "4px 12px", borderRadius: 7, border: "1px solid var(--primary)", background: "var(--primary-light)", color: "var(--primary)", cursor: "pointer" }}>
             Gerar automaticamente
           </button>

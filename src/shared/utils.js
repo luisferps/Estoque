@@ -195,7 +195,7 @@ function dedupLugar(L) {
     if (visto.has(key)) { const j = visto.get(key); if (/\d/.test(L[i]) && !/\d/.test(L[j])) L[j] = L[i]; L.splice(i, 1); i--; } else visto.set(key, i);
   }
 }
-export function gerarDescricao(form) {
+export function gerarDescricao(form, carac) {
   const isLoteForm = tipoEhLotePorNome(form.tipo);
   const isRuralForm = /ch[áa]cara|s[íi]tio|fazenda|rancho|haras/i.test(form.tipo || "");
   const linhas = [];
@@ -231,6 +231,10 @@ export function gerarDescricao(form) {
   }
   const _sa = x => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^\s*(condominio|cond\.?)\s+/, "").trim(); // (Luis 20/12, lote do Jairo) nome do condomínio já no título ou no setor não repete
   if (form.condominio && form.nomeCondominio && !(_sa(form.titulo).includes(_sa(form.nomeCondominio)) || _sa(form.bairro) === _sa(form.nomeCondominio))) linhas.push(/^\s*(condom[íi]nio|cond\.)/i.test(form.nomeCondominio) ? `- ${form.nomeCondominio}` : `- Condomínio: ${form.nomeCondominio}`); // (Luis 09/12) não repetir "Condomínio"
+  // (Luis 23/12 06h00) caixinhas de lazer marcadas viram UMA linha só, sem listar os itens (lista incompleta parece que não tem)
+  const lazerLista = ((carac && carac.condominio && carac.condominio["Lazer e esporte"]) || []);
+  const temLazer = (form.caracCondominio || []).some(x => lazerLista.includes(x));
+  if (temLazer && !/[áa]rea de lazer/i.test(String(form.extras || "") + "\n" + String(form.redondezas || ""))) linhas.push("- Área de lazer");
   if (form.estadoImovel === "Imóvel Novo") linhas.push(`- ${form.estadoImovel}`);
   // Redondezas: o que tem por perto (cada linha vira um tópico).
   if (form.redondezas) {
