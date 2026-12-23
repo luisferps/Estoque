@@ -206,7 +206,9 @@ function caracteristicasImovel(imovel) {
   const features = new Set();   // VRSync (Canal Pro)
   const comum = new Set();      // Chaves área comum
   const privativa = new Set();  // Chaves área privativa
-  const texto = _extrasLista(imovel).join(" | ");
+  // (Luis 23/12 03h53) as caixinhas do cadastro (caracImovel / caracCondominio) entram junto com o texto de extras
+  const caixas = [].concat(Array.isArray(imovel.caracImovel) ? imovel.caracImovel : [], Array.isArray(imovel.caracCondominio) ? imovel.caracCondominio : []);
+  const texto = _extrasLista(imovel).concat(caixas).join(" | ");
 
   for (const [re, feat, item, grupo] of _REGRAS_CARACTERISTICAS) {
     if (re.test(texto)) {

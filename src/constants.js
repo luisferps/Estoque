@@ -111,4 +111,7 @@ export const emptyForm = {
   declive: "", muro: null, esquina: null, // (Luis 12/12 23h) vazio = não informado retangular: false, frente: "", laterais: "", medidas: "",
   quartos: "", suites: "", garagens: "", banheiros: "", valorAvaliacao: "", valorEntrada: "", valorCondominio: "",
   valorAluguel: "", valorIPTU: "", condicoes: [], permuta: "", anuncios: {}, fotos: [],
+  // (Luis 23/12 03h53) caixinhas e campos novos da ficha (lista oficial em public/caracteristicas.json)
+  caracImovel: [], caracCondominio: [], categoria: "", andar: "", predioAndares: "", predioUnidadesAndar: "", predioTorres: "", predioAno: "",
+  solo: "", face: "", energia: null, gasEncanado: null,
 };
