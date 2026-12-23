@@ -290,6 +290,12 @@ export default function Form() {
         setTxt("medidas", fi.medidas);
         setTxt("permuta", fi.permuta);
         if (condIA.length) nf.condicoes = Array.from(new Set([...(f.condicoes || []), ...condIA]));
+        // (Luis 23/12 05h33) a IA já devolve as caixinhas da lista oficial; junta com o que estava marcado
+        ["caracImovel", "caracCondominio"].forEach(k => { if (Array.isArray(fi[k]) && fi[k].length) nf[k] = Array.from(new Set([...(f[k] || []), ...fi[k]])); });
+        if (["Mobiliado", "Semimobiliado", "Somente armários", "Não mobiliado"].includes(fi.mobilia) && !f.mobilia) nf.mobilia = fi.mobilia;
+        setTxt("categoria", fi.categoria, true);
+        setNum("andar", fi.andar);
+        setNum("predioAno", fi.predioAno);
         const extrasIA = extrasParaTexto(fi.extras).trim();
         if (extrasIA) {
           const atuais = String(f.extras || "").trim();
