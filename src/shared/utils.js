@@ -296,7 +296,7 @@ export function gerarDescricao(form, carac) {
     // "À vista" é óbvio, não entra. Prefixo "Aceita ..." e em minúsculo.
     const conds = form.condicoes
       .filter(c => c !== "À vista")
-      .map(c => c === "Permuta" && String(form.permuta || "").trim() ? `permuta em ${String(form.permuta).trim()}` : String(c).toLowerCase());
+      .map(c => c === "Permuta" && String(form.permuta || "").trim() ? `permuta em ${String(form.permuta).trim().replace(/^aceit[ao]m?\s+(a\s+|o\s+)?/i, "").replace(/^permuta\s+(em|de|com)\s+/i, "").trim()}` : String(c).toLowerCase()); // (Luis 24/12 12h56) o campo já vinha com "Aceita": saía "Aceita permuta em Aceita carro…"
     if (conds.length) linhas.push(`Aceita ${conds.join(", ")}`);
   }
   if (form.condominio && parseFloat(form.valorCondominioMensal)) linhas.push(`Condomínio: ${formatBRL(form.valorCondominioMensal)}/mês`);
