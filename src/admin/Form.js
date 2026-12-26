@@ -227,6 +227,40 @@ export default function Form() {
     setReiniciando(false);
   };
 
+  // (Luis 26/12 08h08) bloco "Avaliação da Inerente": pedir a avaliação ao Avaliador e trazer o resultado para os campos (salvar grava)
+  const [avaliando, setAvaliando] = useState(false);
+  const pedirAvaliacao = async () => {
+    if (!window.confirm("Pedir a avaliação deste imóvel ao Avaliador?\n\nEle usa os dados salvos do cadastro. Se você mudou alguma coisa agora, salve antes.")) return;
+    const token = tokenSessaoSSO();
+    if (!token) { alert("Sessão não encontrada. Saia e entre de novo pelo Portal."); return; }
+    setAvaliando(true);
+    try {
+      const r = await fetch(BACKEND_URL + "/estoque/imovel/pedir-avaliacao", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ id }) });
+      let j = null; try { j = await r.json(); } catch { j = null; }
+      if (r.ok && j && j.ok) { sf("avalNumero", String(j.numero)); alert("Avaliação nº " + j.numero + " pedida" + (j.comecou ? " e o Avaliador já começou" : "") + ". Salve o imóvel para guardar o número. Quando ficar pronta, clique em \"Trazer resultado\"."); }
+      else alert("Não consegui pedir a avaliação (" + ((j && j.error) || ("http_" + r.status)) + ").");
+    } catch (e) { alert("Falha de conexão com o servidor. Tente de novo em instantes."); }
+    setAvaliando(false);
+  };
+  const trazerAvaliacao = async () => {
+    const n = String(form.avalNumero || "").replace(/\D/g, "");
+    if (!n) { alert("Digite o número da avaliação."); return; }
+    const token = tokenSessaoSSO();
+    if (!token) { alert("Sessão não encontrada. Saia e entre de novo pelo Portal."); return; }
+    setAvaliando(true);
+    try {
+      const r = await fetch(BACKEND_URL + "/estoque/imovel/avaliacao/" + n, { headers: { Authorization: "Bearer " + token } });
+      let j = null; try { j = await r.json(); } catch { j = null; }
+      if (!(r.ok && j && j.ok)) alert("Não consegui ler a avaliação (" + ((j && j.error) || ("http_" + r.status)) + ").");
+      else if (!j.valor_avaliado) alert("A avaliação nº " + n + " ainda não ficou pronta (situação: " + (j.situacao || "—") + ").");
+      else {
+        setForm(p => ({ ...p, avalValor: String(j.valor_avaliado), avalFechamento: j.preco_fechamento ? String(j.preco_fechamento) : p.avalFechamento, avalData: String(j.entregue_em || "").slice(0, 10) || p.avalData }));
+        alert("Resultado trazido: valor avaliado " + formatBRL(j.valor_avaliado) + (j.preco_fechamento ? ", fechamento " + formatBRL(j.preco_fechamento) : "") + ". Confira e salve o imóvel.");
+      }
+    } catch (e) { alert("Falha de conexão com o servidor. Tente de novo em instantes."); }
+    setAvaliando(false);
+  };
+
   // ─── IA de cadastro: cola/dita o anúncio e preenche os campos do imóvel ───
   async function organizarCadastroIA() {
     const desc = (iaTexto || "").trim();
@@ -1416,6 +1450,27 @@ export default function Form() {
         <FotosGrid fotos={form.fotos || []} onChange={fs => sf("fotos", fs)} onRemove={i => sf("fotos", form.fotos.filter((_, idx) => idx !== i))} onPrevia={setPreviaFoto}
           bloqueio={{ cliente: form.naoEnviarCliente || [], corretor: form.naoEnviarCorretor || [] }}
           onBloqueio={(url, quem) => { const k = quem === "cliente" ? "naoEnviarCliente" : "naoEnviarCorretor"; const l = Array.isArray(form[k]) ? form[k] : []; sf(k, l.includes(url) ? l.filter(u => u !== url) : [...l, url]); }} />
+      </>)}
+
+      {id && ehDiretorEfetivo(isAdmin) && section("Avaliação da Inerente (interno: nunca vai para anúncio, site ou atendente)", <>
+        <div style={grid2}>
+          {inp(isLocacao ? "Aluguel avaliado (R$)" : "Valor avaliado (R$)", "avalValor", { type: "number" })}
+          {inp("Preço de fechamento (R$)", "avalFechamento", { type: "number" })}
+          {inp("Data da avaliação", "avalData", { type: "date" })}
+          {inp("Nº da avaliação", "avalNumero", { ph: "preenchido ao pedir" })}
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", margin: "4px 0 6px" }}>
+          <button type="button" onClick={pedirAvaliacao} disabled={avaliando}
+            style={{ fontSize: 12, padding: "6px 12px", borderRadius: 7, border: "1px solid var(--primary)", background: "var(--primary-light)", color: "var(--primary)", cursor: "pointer" }}>
+            {avaliando ? "Aguarde..." : "🧮 Pedir avaliação"}
+          </button>
+          {form.avalNumero && <button type="button" onClick={trazerAvaliacao} disabled={avaliando}
+            style={{ fontSize: 12, padding: "6px 12px", borderRadius: 7, border: "1px solid var(--border)", background: "var(--bg-card)", color: "var(--text)", cursor: "pointer" }}>
+            Trazer resultado
+          </button>}
+          {form.avalNumero && <a href={BACKEND_URL + "/avaliacoes#a" + String(form.avalNumero).replace(/\D/g, "")} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: "var(--primary)" }}>Abrir a avaliação</a>}
+        </div>
+        <p style={{ margin: "0 0 6px", fontSize: 11.5, color: "var(--text-muted)" }}>Diferente do "Valor de avaliação" dos valores comerciais (o do banco, que calcula a entrada). Valor avaliado = para anunciar; fechamento = o mínimo para fechar negócio.</p>
       </>)}
 
       {section("Proprietário (visível só para admin) *", <>
