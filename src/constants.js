@@ -109,7 +109,7 @@ export const emptyForm = {
   nomeCaptador: "", telefoneCaptador: "", captadorUid: "", captadorEmail: "", captadores_ids: [], captadores_detalhes: [], condominio: false, nomeCondominio: "", valorCondominioMensal: "",
   posicaoSol: "", // (Luis 18/12 20h44) nascente/poente só quando o anúncio ou o dono disser; vazio = não sabe
   declive: "", muro: null, esquina: null, // (Luis 12/12 23h) vazio = não informado retangular: false, frente: "", laterais: "", medidas: "",
-  quartos: "", suites: "", garagens: "", banheiros: "", valorAvaliacao: "", valorEntrada: "", valorCondominio: "",
+  quartos: "", suites: "", garagens: "", banheiros: "", valorAvaliacao: "", avalValor: "", avalFechamento: "", avalData: "", avalNumero: "", valorEntrada: "", valorCondominio: "",
   valorAluguel: "", valorIPTU: "", condicoes: [], permuta: "", anuncios: {}, fotos: [],
   // (Luis 23/12 03h53) caixinhas e campos novos da ficha (lista oficial em public/caracteristicas.json)
   caracImovel: [], caracCondominio: [], categoria: "", andar: "", predioAndares: "", predioUnidadesAndar: "", predioTorres: "", predioAno: "",
