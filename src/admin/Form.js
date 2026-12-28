@@ -387,7 +387,8 @@ export default function Form() {
     if (!cidade) return;
     if (form.coordManual) return;
     const coords = await geocodificarEndereco({ endereco, bairro, cidade, estado, cep });
-    if (coords) setForm(p => ({ ...p, latitude: coords.latitude, longitude: coords.longitude }));
+    // (Luis 28/12 06h59) ponto só da cidade nunca troca um ponto que já existe (era o pino caindo no centro de Aparecida)
+    if (coords && !(coords.aproximado === "cidade" && form.latitude && form.longitude)) setForm(p => ({ ...p, latitude: coords.latitude, longitude: coords.longitude }));
   };
 
   const geoEnderecoTimer = useRef(null);
