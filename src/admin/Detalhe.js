@@ -7,15 +7,12 @@ import { useUserRole, ehDiretorEfetivo, usuarioSSO, cpfSSO } from "../shared/use
 import {
   formatBRL, isLote, isLocacao, isVenda, statusDoImovel, temRodape,
   descricaoPronta, downloadFotos, gerarPDF
-, copiarTexto } from "../shared/utils";
+, copiarTexto, linkWhats } from "../shared/utils";
 import { btnPrimary, sectionBox, pageWrap } from "../shared/styles";
 import Lightbox from "../shared/Lightbox";
 
 function linkWA(telefone) {
-  if (!telefone) return null;
-  const d = String(telefone).replace(/\D/g, "");
-  const num = d.startsWith("55") ? d : "55" + d;
-  return `https://wa.me/${num}`;
+  return linkWhats(telefone);
 }
 
 function LinhaContato({ label, nome, telefone, mostrarTelefone }) {

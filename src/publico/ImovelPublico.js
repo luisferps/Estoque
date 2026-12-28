@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useImoveisPublicos } from "../shared/hooks";
 import { RODAPE, EMPRESA, LOGO_URL } from "../constants";
 import {
-  formatBRL, isLote, isLocacao, isVenda, statusDoImovel, apareceNoSite, temRodape, descricaoPronta, linkLocalizacao, copiarTexto } from "../shared/utils";
+  formatBRL, isLote, isLocacao, isVenda, statusDoImovel, apareceNoSite, temRodape, descricaoPronta, linkLocalizacao, copiarTexto, telParaWhatsapp } from "../shared/utils";
 import { pageWrap } from "../shared/styles";
 import Lightbox from "../shared/Lightbox";
 import ImovelCard from "../shared/ImovelCard";
@@ -176,7 +176,7 @@ export default function ImovelPublico() {
         (_donoEmail && String(c.email || "").toLowerCase() === _donoEmail)))
     : null;
   const _capTel = _soDig((_capDono && _capDono.telefone) || im.telefoneCaptador || "");
-  const _capWa = _capTel ? (_capTel.startsWith("55") ? _capTel : "55" + _capTel) : "";
+  const _capWa = telParaWhatsapp(_capTel); // regra única do telefone (shared/utils.js)
   const msgCorretor = `Olá! Sou corretor(a) e gostaria de fazer parceria neste imóvel: ${im.titulo}\n${window.location.href}`;
   const linkWaCorretor = _capWa ? `https://wa.me/${_capWa}?text=${encodeURIComponent(msgCorretor)}` : linkWa;
 
