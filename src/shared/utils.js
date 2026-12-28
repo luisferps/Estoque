@@ -8,18 +8,39 @@ export function formatBRL(v) {
   return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 }
 
+// (Luis 28/12 10h05) telefone do Brasil = 55 + DDD + 9 + 8 dígitos; o WhatsApp às vezes guarda só DDD + 8 (sem o 9).
+// É o mesmo número: compara pelos 8 finais, e número colado com o 55 na frente perde o 55 antes de formatar (regra única do Estoque).
+export function telBR(v) {
+  let d = String(v || "").replace(/\D/g, "");
+  if (d.length >= 12 && d.startsWith("55")) d = d.slice(2);
+  return d;
+}
+export function telBRValido(v) {
+  const d = telBR(v);
+  return d.length === 10 || (d.length === 11 && d[2] === "9");
+}
+export function mesmoTelefone(a, b) {
+  const x = String(a || "").replace(/\D/g, "").slice(-8), y = String(b || "").replace(/\D/g, "").slice(-8);
+  return x.length === 8 && x === y;
+}
+
 export function formatTel(v) {
-  const d = v.replace(/\D/g, "").slice(0, 11);
+  const d = telBR(v).slice(0, 11);
   if (d.length <= 2) return d;
   if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
   if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
-export function telParaWhatsapp(tel) {
+export function telParaWhatsapp(tel, intl) {
   if (!tel) return "";
-  const d = tel.replace(/\D/g, "");
+  if (intl) return String(tel).replace(/\D/g, "");
+  const d = telBR(tel);
   return d.length >= 10 ? `55${d}` : "";
+}
+export function linkWhats(tel, intl) {
+  const n = telParaWhatsapp(tel, intl);
+  return n ? "https://wa.me/" + n : null;
 }
 
 // ─── Helpers de imóvel ───

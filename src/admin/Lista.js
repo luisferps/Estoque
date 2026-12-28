@@ -4,7 +4,7 @@ import { excluirImovelBackend, editarImovelBackend } from "../shared/estoqueApi"
 import { db } from "../firebase";
 import { useImoveis, useTipos } from "../shared/hooks";
 import { useUserRole, ehDiretorEfetivo, usuarioSSO, cpfSSO } from "../shared/userRole";
-import { matchTransacao, ordenarImoveis, statusDoImovel, reservarCodigoImovel, ajustarContadorMinimo, chaveBairro, descricaoPronta, gerarPDF, fotoThumbUrl, copiarTexto } from "../shared/utils";
+import { matchTransacao, ordenarImoveis, statusDoImovel, reservarCodigoImovel, ajustarContadorMinimo, chaveBairro, descricaoPronta, gerarPDF, fotoThumbUrl, copiarTexto, telParaWhatsapp } from "../shared/utils";
 import { PDF_CAMPOS, TRANSACOES, STATUS_IMOVEL, ORDENACOES } from "../constants";
 
 export default function Lista({ onLogout }) {
@@ -251,7 +251,7 @@ export default function Lista({ onLogout }) {
     const capTelRaw = (_capDono && _capDono.telefone) || im.telefoneCaptador
       || ((Array.isArray(im.captadores_detalhes) && (im.captadores_detalhes.find(x => x && x.telefone) || {}).telefone) || "");
     const capTelDigits = _soDig(capTelRaw);
-    const capWa = capTelDigits ? (capTelDigits.startsWith("55") ? capTelDigits : "55" + capTelDigits) : "";
+    const capWa = telParaWhatsapp(capTelDigits);
 
     return (
       <div className="al-card" key={im.id}>

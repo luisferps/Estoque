@@ -7,7 +7,7 @@ import {
 import { useImoveis, useTipos } from "../shared/hooks";
 import { useUserRole, usuarioSSO, ehDiretorEfetivo, perfilSSO, cpfSSO } from "../shared/userRole";
 import {
-  formatBRL, formatTel, gerarDescricao, uploadToCloudinary, buscarCEP,
+  formatBRL, formatTel, telBRValido, linkWhats, gerarDescricao, uploadToCloudinary, buscarCEP,
   ehTerreno, ehConstrucao, tipoEhLotePorNome, geocodificarEndereco, gerarCodigoImovel, reservarCodigoImovel, aluguelSemInclusos } from "../shared/utils";
 import { btnPrimary } from "../shared/styles";
 import { LOGO_URL, CLOUDINARY_CLOUD, CLOUDINARY_PRESET } from "../constants";
@@ -377,10 +377,7 @@ export default function Form() {
 
   const telefoneValido = (value, intl) => {
     if (intl) return (value || "").trim().startsWith("+") && (value || "").trim().length >= 8;
-    const d = (value || "").replace(/\D/g, "");
-    if (d.length === 10) return true;
-    if (d.length === 11 && d[2] === "9") return true;
-    return false;
+    return telBRValido(value);
   };
 
   const geocodingSilencioso = async (cidade, bairro, estado, endereco, cep) => {
@@ -651,11 +648,7 @@ export default function Form() {
     const val = form[key] || "";
     const invalido = val.trim() !== "" && !telefoneValido(val, intl);
     const valido = val.trim() !== "" && telefoneValido(val, intl);
-    const waLink = valido ? (() => {
-      const d = val.replace(/\D/g, "");
-      const num = intl ? d : (d.startsWith("55") ? d : "55" + d);
-      return "https://wa.me/" + num;
-    })() : null;
+    const waLink = valido ? linkWhats(val, intl) : null;
     return (
       <div style={{ marginBottom: "1rem" }}>
         <label style={labelStyle}>
@@ -1639,7 +1632,7 @@ export default function Form() {
                           {cap.tipo === "externo" && <span style={{ fontSize: 11, fontWeight: 500, color: "var(--text-muted)", marginLeft: 6 }}>(externo)</span>}
                         </div>
                         {cap.telefone && (
-                          <a href={`https://wa.me/55${String(cap.telefone).replace(/\D/g, "")}`} target="_blank" rel="noreferrer"
+                          <a href={linkWhats(cap.telefone)} target="_blank" rel="noreferrer"
                             style={{ fontSize: 12, color: "#25D366", textDecoration: "none" }}>
                             💬 {cap.telefone}
                           </a>
