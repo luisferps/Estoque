@@ -209,9 +209,10 @@ export function gerarDescricao(form, carac) {
   // medidas/dimensões do lote logo abaixo da metragem
   if (form.retangular && form.frente && form.laterais) linhas.push(`- ${form.frente}x${form.laterais} m`);
   else if (form.medidas && /\d+([.,]\d+)?\s*(m|metros)?\s*(x|por)\s*\d|frente|fundo|lateral/i.test(form.medidas) && !/\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(form.medidas)) linhas.push(`- ${form.medidas}`); // (12/12) medida sem número não é medida // (11/12) quadra/lote é endereço: nunca no anúncio
-  const q = parseInt(form.quartos) || 0;
-  const s = parseInt(form.suites) || 0;
-  const g = parseInt(form.garagens) || 0;
+  // (Luis 28/12 07h50, lote do Nilson) lote não tem quarto, suíte nem garagem — o campo fica escondido no formulário mas o valor velho saía no anúncio
+  const q = isLoteForm ? 0 : parseInt(form.quartos) || 0;
+  const s = isLoteForm ? 0 : parseInt(form.suites) || 0;
+  const g = isLoteForm ? 0 : parseInt(form.garagens) || 0;
   if (q > 0) linhas.push(`- ${q} quarto${q > 1 ? "s" : ""}${s > 0 ? `, sendo ${s} suíte${s > 1 ? "s" : ""}` : ""}`);
   else if (s > 0) linhas.push(`- ${s} suíte${s > 1 ? "s" : ""}`);
   if (g > 0) linhas.push(`- ${g} ${g > 1 ? "garagens" : "garagem"}`);
