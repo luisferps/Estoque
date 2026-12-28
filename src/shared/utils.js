@@ -491,35 +491,23 @@ export function buscarCEP(raw, callback) {
 // Gratuito, sem API key. Suficiente para uso manual (1 req por save).
 // Retorna { latitude, longitude } como strings ou null se não encontrar.
 export async function geocodificarEndereco({ endereco, bairro, cidade, estado, cep }) {
+  // (Luis 28/12 06h59) o fallback "só a cidade" jogava o pino no centro de Aparecida (-16.809, -49.262) e
+  // passava por ponto certo. Agora: tenta rua + setor, depois só o setor; o ponto da cidade volta marcado
+  // como aproximado ("cidade") e quem chama não troca um ponto que já existe por ele.
   try {
-    const partes = [endereco, bairro, cidade, estado, "Brasil"].filter(Boolean);
-    const q = encodeURIComponent(partes.join(", "));
-    const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1&countrycodes=br`,
-      { headers: { "Accept-Language": "pt-BR" } }
-    );
-    const data = await res.json();
-    if (data && data.length > 0) {
-      return {
-        latitude: parseFloat(data[0].lat).toFixed(7),
-        longitude: parseFloat(data[0].lon).toFixed(7),
-      };
-    }
-    // Fallback: tenta só cidade + estado
-    if (cidade) {
-      const q2 = encodeURIComponent(`${cidade}, ${estado || ""}, Brasil`);
-      const res2 = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${q2}&format=json&limit=1&countrycodes=br`,
+    const busca = async texto => {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(texto)}&format=json&limit=1&countrycodes=br`,
         { headers: { "Accept-Language": "pt-BR" } }
       );
-      const data2 = await res2.json();
-      if (data2 && data2.length > 0) {
-        return {
-          latitude: parseFloat(data2[0].lat).toFixed(7),
-          longitude: parseFloat(data2[0].lon).toFixed(7),
-        };
-      }
-    }
+      const d = await res.json();
+      return d && d.length ? { latitude: parseFloat(d[0].lat).toFixed(7), longitude: parseFloat(d[0].lon).toFixed(7) } : null;
+    };
+    // só o nome da rua: quadra, lote, número e observações atrapalham a busca
+    const rua = String(endereco || "").split(/,|\(|\bq(?:d|uadra)\b|\blt\b|\blote\b|\bn[º°o.]/i)[0].trim();
+    if (rua.length >= 3) { const r = await busca([rua, bairro, cidade, estado, "Brasil"].filter(Boolean).join(", ")); if (r) return { ...r, aproximado: "" }; }
+    if (bairro) { const r = await busca([bairro, cidade, estado, "Brasil"].filter(Boolean).join(", ")); if (r) return { ...r, aproximado: "setor" }; }
+    if (cidade) { const r = await busca(`${cidade}, ${estado || ""}, Brasil`); if (r) return { ...r, aproximado: "cidade" }; }
     return null;
   } catch {
     return null;
