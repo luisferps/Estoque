@@ -247,7 +247,8 @@ export function gerarDescricao(form, carac) {
     // (Luis 11/12) sem repetição: o que já saiu numa linha acima (redondezas, condomínio...), ágio/assumir financiamento (sai embaixo), balão (nunca vai pro anúncio, Luis 20/12) e quadra/lote (endereço) não entram
     const chave = l => String(l).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^[-•\s]+/, "").replace(/[^a-z0-9 ]/g, "").trim();
     const ja = new Set(linhas.map(chave));
-    const fora = l => ehLinhaPreco(l) || /^-?\s*[áa]gio\s*\/|assumir (o )?financiamento/i.test(l) || /bal[ãa]o|intermedi[áa]ri/i.test(l) || /\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(l);
+    const temCampo = !!(form.metragemTotal || form.metragem || form.quartos || form.suites || form.garagens);
+    const fora = l => ehLinhaPreco(l) || /^-?\s*[áa]gio\s*\/|assumir (o )?financiamento/i.test(l) || /bal[ãa]o|intermedi[áa]ri/i.test(l) || /\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(l) || (temCampo && /^-?\s*(\d+[.,]?\d*\s*m(²|2)?\s*(de\s*)?(terreno|constru[çc][ãa]o|[áa]rea constru[íi]da)|\d+\s*(quartos?|su[íi]tes?|dormit[óo]rios?)\b|(garagem|vagas?)\s*(para|pra|de)?\s*\d+\s*(carros?|ve[íi]culos?)?|\d+\s*(garagens?|vagas?)\b)/i.test(l) && !/cobert|paralel|gaveta|presidencial|americana|master|reversível|reversivel/i.test(l)); // (Luis 28/12, sobrado do Bairro Cardoso: "240m² de terreno", "3 quartos sendo 1 suíte" e "Garagem para 2 carros" repetiam as linhas dos campos) o que repete um campo já mostrado sai: vale o campo
     for (const l of form.extras.split("\n").map(x => x.trim()).filter(Boolean)) { const k = chave(l); if (!k || ja.has(k) || fora(l)) continue; ja.add(k); linhas.push(l.startsWith("-") ? l : `- ${l}`); }
   }
   dedupLugar(linhas); // (Luis 12/12 23h48) "Próximo ao Anel Viário" e "A 1,5 km do Anel Viário": fica a mais completa
