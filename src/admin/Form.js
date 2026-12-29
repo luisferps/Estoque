@@ -1150,6 +1150,12 @@ export default function Form() {
           }} placeholder="Ex: Rua das Flores, 123" style={inputBase} />
           <p style={{ margin: "4px 0 0", fontSize: 11, color: "var(--text-muted)" }}>O mapa se posiciona automaticamente ao preencher o endereço. Se o pino ficar errado, arraste-o à mão.</p>
         </div>
+        {/* (Luis 29/12 08h48, PEND-227) número das vagas de garagem: interno, só aparece no cadastro dentro do sistema (nunca anúncio, site, portais ou atendente) */}
+        <div style={{ marginBottom: "1rem" }}>
+          <label style={labelStyle}>Número das vagas de garagem (visível só para admin)</label>
+          <input value={form.vagasNumeros || ""} onChange={e => sf("vagasNumeros", e.target.value)}
+            placeholder="Ex: vagas 45 e 46 (subsolo 1)" style={inputBase} />
+        </div>
 
         {/* Mapa interativo — arraste o pino para marcar o local exato */}
         <div style={{ marginBottom: "1rem", padding: "12px 14px", background: form.coordManual ? "var(--primary-light)" : "var(--bg-muted)", borderRadius: 10, border: `1px solid ${form.coordManual ? "var(--primary)" : "var(--border-soft)"}` }}>
