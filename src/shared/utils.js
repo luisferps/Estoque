@@ -256,7 +256,8 @@ export function gerarDescricao(form, carac) {
   // (Luis 23/12 06h00) caixinhas de lazer marcadas viram UMA linha só, sem listar os itens (lista incompleta parece que não tem)
   const lazerLista = ((carac && carac.condominio && carac.condominio["Lazer e esporte"]) || []);
   const temLazer = (form.caracCondominio || []).some(x => lazerLista.includes(x));
-  if (temLazer && !/[áa]rea de lazer/i.test(String(form.extras || "") + "\n" + String(form.redondezas || ""))) linhas.push("- Área de lazer");
+  // (Luis 29/12 10h31) em condomínio, o lazer vira UMA linha "Área de lazer completa" e os itens não são listados (poluía o anúncio)
+  if (temLazer && !/[áa]rea de lazer/i.test(String(form.extras || "") + "\n" + String(form.redondezas || ""))) linhas.push("- Área de lazer completa");
   if (form.estadoImovel === "Imóvel Novo") linhas.push(`- ${form.estadoImovel}`);
   // Redondezas: o que tem por perto (cada linha vira um tópico).
   if (form.redondezas) {
@@ -270,7 +271,9 @@ export function gerarDescricao(form, carac) {
     const ja = new Set(linhas.map(chave));
     const temCampo = !!(form.metragemTotal || form.metragem || form.quartos || form.suites || form.garagens);
     const fora = l => ehLinhaPreco(l) || /^-?\s*[áa]gio\s*\/|assumir (o )?financiamento/i.test(l) || /bal[ãa]o|intermedi[áa]ri/i.test(l) || /\b(quadra|qd\.?|lote|lt\.?)\s*\d/i.test(l) || (temCampo && /^-?\s*(\d+[.,]?\d*\s*m(²|2)?\s*(de\s*)?(terreno|constru[çc][ãa]o|[áa]rea constru[íi]da)|\d+\s*(quartos?|su[íi]tes?|dormit[óo]rios?)\b|(garagem|vagas?)\s*(para|pra|de)?\s*\d+\s*(carros?|ve[íi]culos?)?|\d+\s*(garagens?|vagas?)\b)/i.test(l) && !/cobert|paralel|gaveta|presidencial|americana|master|reversível|reversivel/i.test(l)); // (Luis 28/12, sobrado do Bairro Cardoso: "240m² de terreno", "3 quartos sendo 1 suíte" e "Garagem para 2 carros" repetiam as linhas dos campos) o que repete um campo já mostrado sai: vale o campo
-    for (const l of form.extras.split("\n").map(x => x.trim()).filter(Boolean)) { const k = chave(l); if (!k || ja.has(k) || fora(l)) continue; ja.add(k); linhas.push(l.startsWith("-") ? l : `- ${l}`); }
+    // (Luis 29/12 10h31) com o lazer do condomínio nas caixinhas, item de lazer ou área comum do condomínio escrito nas extras não é listado (já está em "Área de lazer completa")
+    const lazerCond = l => temLazer && /[áa]reas? (gourmet|comu|de lazer)|\b(lazer|sauna|spa|piscina|academia|sal[ãa]o de (festas?|jogos)|sala de jogos|quadra|playground|brinquedoteca|coworking|home office|churrasqueira|forno de pizza)\b/i.test(l) && !/privativ|na (varanda|sacada|casa|unidade)|no (apartamento|apto|quintal)|do (apartamento|apto)/i.test(l); // da unidade (piscina privativa, churrasqueira na sacada) continua
+    for (const l of form.extras.split("\n").map(x => x.trim()).filter(Boolean)) { const k = chave(l); if (!k || ja.has(k) || fora(l) || lazerCond(l)) continue; ja.add(k); linhas.push(l.startsWith("-") ? l : `- ${l}`); }
   }
   dedupLugar(linhas); // (Luis 12/12 23h48) "Próximo ao Anel Viário" e "A 1,5 km do Anel Viário": fica a mais completa
   linhas.push("");
