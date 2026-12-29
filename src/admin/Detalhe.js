@@ -204,6 +204,7 @@ export default function Detalhe() {
         {row("Cidade", im.cidade)}
         {row("Bairro", im.bairro)}
         {row("Endereço", im.endereco)}
+        {row("Número das vagas", im.vagasNumeros)}
         {isLot && <>
           {row("Asfalto", im.asfalto ? "Sim" : null)}
           {row("Água", im.agua ? "Sim" : null)}
