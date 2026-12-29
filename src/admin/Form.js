@@ -335,6 +335,8 @@ export default function Form() {
           const atuais = String(f.extras || "").trim();
           nf.extras = atuais ? (atuais.includes(extrasIA) ? atuais : atuais + "\n" + extrasIA) : extrasIA;
         }
+        // (Luis 29/12 09h17, PEND-231) condição comercial e recado interno vêm separados das extras e vão só para as observações internas
+        if (String(fi.observacoesInternas || "").trim()) { const atu = String(f.observacoesInternas || "").trim(), novo = String(fi.observacoesInternas).trim(); nf.observacoesInternas = atu ? (atu.includes(novo) ? atu : atu + "\n" + novo) : novo; }
         setTxt("nomeProprietario", fi.nomeProprietario, true);
         setTxt("telefoneProprietario", fi.telefoneProprietario, true);
         return nf;
@@ -605,7 +607,7 @@ export default function Form() {
       if (d && d.ok && Array.isArray(d.fotos) && d.fotos.length === fotos.length) {
         sf("fotos", d.fotos);
       } else {
-        alert("Não consegui organizar as fotos agora. Tente novamente em instantes.");
+        alert((d && d.error) ? "Não consegui organizar as fotos: " + d.error : "Não consegui organizar as fotos agora. Tente novamente em instantes."); // (PEND-231) mostra o motivo
       }
     } catch (e) {
       alert("Erro ao organizar fotos: " + e.message);
