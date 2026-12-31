@@ -516,22 +516,38 @@ export function buscarCEP(raw, callback) {
 // Busca latitude/longitude a partir do endereço do imóvel.
 // Gratuito, sem API key. Suficiente para uso manual (1 req por save).
 // Retorna { latitude, longitude } como strings ou null se não encontrar.
+// (PEND-90) setor do resultado do mapa × setor do cadastro: "Jardins França" bate com "França" e com "Jardins França"; "Setor Urias Magalhães" não
+const semPrefixoSetor = v => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/\b(setor|bairro|jardins?|jd|residencial|res|parque|pq|vila|vl|conjunto|cj|loteamento|condominio)\b\.?/g, " ").replace(/[^a-z0-9]+/g, " ").trim();
+export function mesmoSetor(a, b) {
+  const x = semPrefixoSetor(a), y = semPrefixoSetor(b);
+  return !!(x && y && (x === y || (` ${x} `).includes(` ${y} `) || (` ${y} `).includes(` ${x} `)));
+}
+// 1º resultado no setor do cadastro; senão, 1º resultado sem setor informado pelo mapa (não dá pra dizer que é outro); setor diferente nunca
+export function escolherNoSetor(lista, setor) {
+  const setores = r => { const a = (r && r.address) || {}; return [a.suburb, a.neighbourhood, a.quarter, a.city_district, a.residential, a.hamlet].filter(Boolean); };
+  return (lista || []).find(r => setores(r).some(v => mesmoSetor(v, setor))) || (lista || []).find(r => !setores(r).length) || null;
+}
+
 export async function geocodificarEndereco({ endereco, bairro, cidade, estado, cep }) {
   // (Luis 28/12 06h59) o fallback "só a cidade" jogava o pino no centro de Aparecida (-16.809, -49.262) e
   // passava por ponto certo. Agora: tenta rua + setor, depois só o setor; o ponto da cidade volta marcado
   // como aproximado ("cidade") e quem chama não troca um ponto que já existe por ele.
+  // (PEND-90, Luis 20/12) a rua só vale se o resultado cair no setor do cadastro: "Rua Emmental, Jardins França" achava a Rua
+  // Emmental do Urias Magalhães. Sem resultado no setor, fica o ponto do setor (aproximado).
   try {
-    const busca = async texto => {
+    const busca = async (texto, setor) => {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(texto)}&format=json&limit=1&countrycodes=br`,
+        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(texto)}&format=json&limit=${setor ? 5 : 1}&addressdetails=1&countrycodes=br`,
         { headers: { "Accept-Language": "pt-BR" } }
       );
       const d = await res.json();
-      return d && d.length ? { latitude: parseFloat(d[0].lat).toFixed(7), longitude: parseFloat(d[0].lon).toFixed(7) } : null;
+      const x = setor ? escolherNoSetor(d, setor) : (d && d[0]);
+      return x ? { latitude: parseFloat(x.lat).toFixed(7), longitude: parseFloat(x.lon).toFixed(7) } : null;
     };
     // só o nome da rua: quadra, lote, número e observações atrapalham a busca
     const rua = String(endereco || "").split(/,|\(|\bq(?:d|uadra)\b|\blt\b|\blote\b|\bn[º°o.]/i)[0].trim();
-    if (rua.length >= 3) { const r = await busca([rua, bairro, cidade, estado, "Brasil"].filter(Boolean).join(", ")); if (r) return { ...r, aproximado: "" }; }
+    if (rua.length >= 3) { const r = await busca([rua, bairro, cidade, estado, "Brasil"].filter(Boolean).join(", "), bairro); if (r) return { ...r, aproximado: "" }; }
     if (bairro) { const r = await busca([bairro, cidade, estado, "Brasil"].filter(Boolean).join(", ")); if (r) return { ...r, aproximado: "setor" }; }
     if (cidade) { const r = await busca(`${cidade}, ${estado || ""}, Brasil`); if (r) return { ...r, aproximado: "cidade" }; }
     return null;
