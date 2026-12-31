@@ -652,6 +652,21 @@ export default function Form() {
       <input type={opts.type || "text"} value={form[key] || ""} onChange={e => sf(key, e.target.value)} placeholder={opts.ph || ""} style={inputBase} />
     </div>
   );
+  // (PEND-117, Luis 23/12) botões de − e + nos números (quartos, suítes, banheiros, vagas): soma ou tira 1, nunca abaixo de zero
+  const inpConta = (label, key) => {
+    const v = parseInt(form[key], 10); const atual = isNaN(v) ? 0 : v;
+    const btn = { width: 34, flex: "0 0 34px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--bg-card)", color: "var(--text)", fontSize: 18, cursor: "pointer", padding: 0 };
+    return (
+      <div style={{ marginBottom: "1rem" }}>
+        <label style={labelStyle}>{label}</label>
+        <div style={{ display: "flex", gap: 4 }}>
+          <button type="button" aria-label={"Diminuir " + label} style={btn} onClick={() => sf(key, String(Math.max(0, atual - 1)))}>−</button>
+          <input type="number" value={form[key] || ""} onChange={e => sf(key, e.target.value)} style={{ ...inputBase, textAlign: "center", padding: "10px 4px" }} />
+          <button type="button" aria-label={"Aumentar " + label} style={btn} onClick={() => sf(key, String(atual + 1))}>+</button>
+        </div>
+      </div>
+    );
+  };
   const inpTel = (label, key, intl, setIntl) => {
     const val = form[key] || "";
     const invalido = val.trim() !== "" && !telefoneValido(val, intl);
@@ -1076,10 +1091,10 @@ export default function Form() {
       {(isConstrucao || isRural) && section("Detalhes da construção", <>
         {categoriasDoTipo.length > 0 && sel("Categoria", "categoria", ["", ...categoriasDoTipo])}
         <div style={{ display: "grid", gridTemplateColumns: `repeat(${temAndar ? 5 : 4}, minmax(0, 1fr))`, gap: 10 }}>
-          {inp("Quartos", "quartos", { type: "number" })}
-          {inp("Suítes", "suites", { type: "number" })}
-          {inp("Banheiros", "banheiros", { type: "number" })}
-          {inp("Vagas", "garagens", { type: "number" })}
+          {inpConta("Quartos", "quartos")}
+          {inpConta("Suítes", "suites")}
+          {inpConta("Banheiros", "banheiros")}
+          {inpConta("Vagas", "garagens")}
           {temAndar && inp("Andar", "andar", { type: "number" })}
         </div>
         {(form.quartos || form.banheiros || form.garagens || form.metragem) && (
