@@ -87,6 +87,12 @@ export default function Form() {
   const [hydrated, setHydrated] = useState(!id);
   // Ao trocar de imóvel (id muda), permite nova hidratação do formulário.
   useEffect(() => { setHydrated(!id); }, [id]);
+  const [histPrecos, setHistPrecos] = useState(null);
+  useEffect(() => { // (PEND-32) histórico de preço do imóvel
+    if (!id) return; const token = tokenSessaoSSO(); if (!token) return;
+    fetch(BACKEND_URL + "/estoque/imovel/historico-precos/" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + token } })
+      .then(r => r.json()).then(j => { if (j && j.ok) setHistPrecos(j.itens || []); }).catch(() => {});
+  }, [id]);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [organizando, setOrganizando] = useState(false);
@@ -1316,6 +1322,17 @@ export default function Form() {
             </div>
           )}
         </>)}
+        {/* (PEND-32, Luis 15/12 03h17) linha do tempo só de venda, aluguel e valor na mão (este só para o diretor), com data, quem mudou e se subiu ou desceu */}
+        {histPrecos && histPrecos.length > 0 && (
+          <details style={{ marginTop: 8 }}>
+            <summary style={{ fontSize: 12.5, cursor: "pointer", color: "var(--text-soft)" }}>Histórico de preço ({histPrecos.length})</summary>
+            <ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12.5 }}>
+              {histPrecos.map((h, i) => (
+                <li key={i}>{new Date(h.em).toLocaleDateString("pt-BR")} · {h.campo}: {h.antes != null ? formatBRL(h.antes) : "—"} → {h.depois != null ? formatBRL(h.depois) : "—"} {h.mudou === "subiu" ? "▲" : h.mudou === "desceu" ? "▼" : ""} <span style={{ color: "var(--text-muted)" }}>({h.por})</span></li>
+              ))}
+            </ul>
+          </details>
+        )}
       </>)}
 
       {section("Interno — Observações, Documentos e Vídeos (nunca vai pro anúncio, site, portais nem pro atendente)", <>
