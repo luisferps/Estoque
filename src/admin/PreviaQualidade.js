@@ -44,7 +44,7 @@ export default function PreviaQualidade({ form, isLote }) {
     ["descrição completa", descLen >= 500],
     ["metragem", temArea],
     ["CEP", cepLimpo.length === 8],
-    ["IPTU", !!parseFloat(form.valorIPTU) || form.iptuIncluso === true],
+    ["IPTU", !!parseFloat(form.valorIPTU) || form.iptuIncluso === true || form.iptuIsento === true],
     ...(ehConstruido ? [["quartos", !!parseInt(form.quartos)], ["banheiros", !!parseInt(form.banheiros)], ["vagas", form.garagens !== "" && form.garagens != null], ["características do imóvel", (form.caracImovel || []).length > 0]] : [["declive", !!form.declive], ["asfalto, água e esgoto", form.asfalto != null && form.agua != null && form.esgoto != null]]),
     ...(temCond ? [["características do condomínio", (form.caracCondominio || []).length > 0]] : []),
   ];

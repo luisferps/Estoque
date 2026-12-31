@@ -304,6 +304,9 @@ export function gerarDescricao(form, carac) {
     if (a) linhas.push(`Aluguel: ${formatBRL(a)}${inc ? ` (${inc})` : ""}`);
     if (c && !form.condominioIncluso) linhas.push(`Condomínio: ${formatBRL(c)}/mês`);
     if (ip && !form.iptuIncluso) linhas.push(`IPTU: ${formatBRL(ip)}/mês`);
+    // (PEND-117) isento: aparece escrito, e no total conta zero
+    if (!c && form.condominioIsento) linhas.push("Condomínio: isento");
+    if (!ip && form.iptuIsento) linhas.push("IPTU: isento");
     // Total só faz sentido quando há algo a somar ao aluguel (condomínio e/ou IPTU que NÃO estão inclusos).
     const cS = form.condominioIncluso ? 0 : c, ipS = form.iptuIncluso ? 0 : ip;
     const total = a + cS + ipS;
@@ -420,8 +423,8 @@ export function gerarPDF(imoveis, camposSel, titulo = "Lista de Imóveis") {
             <table style="width:100%;border-collapse:collapse">
               ${isVen(im) ? row("Preço de venda", formatBRL(im.preco)) : ""}
               ${isLoc(im) ? row("Aluguel", formatBRL(im.valorAluguel)) : ""}
-              ${row("Condomínio", formatBRL(im.valorCondominio))}
-              ${row("IPTU", formatBRL(im.valorIPTU))}
+              ${row("Condomínio", formatBRL(im.valorCondominio) || (im.condominioIsento ? "Isento" : ""))}
+              ${row("IPTU", formatBRL(im.valorIPTU) || (im.iptuIsento ? "Isento" : ""))}
               ${total > 0 && isLoc(im) ? row("Total/mês", formatBRL(total)) : ""}
               ${row("Avaliação", formatBRL(im.valorAvaliacao))}
               ${row("Entrada", formatBRL(im.valorEntrada))}
