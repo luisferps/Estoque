@@ -1478,6 +1478,15 @@ export default function Form() {
       {section("Proprietário (visível só para admin) *", <>
         <div style={grid2}>{inp("Nome", "nomeProprietario")}{inpTel("Telefone *", "telefoneProprietario", telProprietarioIntl, setTelProprietarioIntl)}</div>
         {sel("Origem do nome", "nomeProprietarioOrigem", ["", "Dono falou", "Perfil do WhatsApp", "Anúncio do OLX"])}
+        {/* (PEND-96, Luis 22/12 15h01) WhatsApp pelo qual o dono foi captado: a conversa com ele (confirmação, carteira) segue por ele */}
+        <div style={{ marginBottom: "1rem" }}>
+          <label style={labelStyle}>WhatsApp da captação</label>
+          <select value={form.canalCaptacao || ""} onChange={e => sf("canalCaptacao", e.target.value)} style={inputBase}>
+            <option value="">Não informado (o sistema usa o da primeira conversa; sem conversa, o da Inerente)</option>
+            <option value="luis">WhatsApp do Luis</option>
+            <option value="inerente">WhatsApp da Inerente</option>
+          </select>
+        </div>
         {id && ehDiretorEfetivo(isAdmin) && (
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", margin: "4px 0 6px" }}>
             <button type="button" onClick={reiniciarConfirmacao} disabled={reiniciando}
