@@ -1369,6 +1369,13 @@ export default function Form() {
         </label>
       </>)}
 
+      {/* (PEND-36, Luis 15/12 05h03 e 19/12 01h10) como visitar: onde está a chave e quem acompanha; quem confirma a visita é uma pessoa (o agente usa isto para avisar o Luis com a informação certa) */}
+      {section("Visita (interno — nunca no anúncio)", <>
+        {sel("Como visitar", "comoVisitar", ["", "Chave com a Inerente", "Chave com o proprietário", "Proprietário mora / acompanha", "Imóvel aberto (portaria ou caseiro libera)", "Fechadura eletrônica (senha com a Inerente)", "Inquilino mora (combinar com ele)"])}
+        <label style={labelStyle}>Quem acompanha e detalhes da visita</label>
+        <input value={form.comoVisitarObs || ""} onChange={e => sf("comoVisitarObs", e.target.value)} placeholder="Ex.: chave no escritório; dono só à tarde; avisar a portaria com 1 dia" style={inputBase} />
+      </>)}
+
       {section("Documentação (interno — nunca no anúncio)", <>
         <p style={{ margin: "0 0 8px", fontSize: 12, color: "var(--text-soft)" }}>Padrão é ter escritura (não precisa marcar). Marque só a exceção, quando o dono ou o anúncio disserem. Sem escritura, em inventário ou sem habite-se = não aceita financiamento.</p>
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap", marginBottom: 8 }}>
