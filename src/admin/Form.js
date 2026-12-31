@@ -85,6 +85,7 @@ export default function Form() {
   const { user, perfil, isAdmin, loading: loadingRole } = useUserRole();
   const [form, setForm] = useState(emptyForm);
   const [hydrated, setHydrated] = useState(!id);
+  const [iptuAno, setIptuAno] = useState(false), [iptuAnual, setIptuAnual] = useState(""); // (PEND-117) IPTU digitado por ano
   // Ao trocar de imóvel (id muda), permite nova hidratação do formulário.
   useEffect(() => { setHydrated(!id); }, [id]);
   const [histPrecos, setHistPrecos] = useState(null);
@@ -703,6 +704,20 @@ export default function Form() {
       <input type="checkbox" checked={!!form[key]} onChange={e => sf(key, e.target.checked)} style={cbStyle} />{label}
     </label>
   );
+  // (PEND-117, Luis 23/12) IPTU por mês ou por ano: o cadastro guarda sempre o valor por mês; quem tem o anual digita o anual e o sistema divide por 12
+  const inpIPTU = () => (
+    <div style={{ marginBottom: "1rem" }}>
+      <label style={labelStyle}>IPTU (R$)
+        <select aria-label="IPTU por mês ou por ano" value={iptuAno ? "ano" : "mes"} onChange={e => { const ano = e.target.value === "ano"; setIptuAno(ano); setIptuAnual(ano && parseFloat(form.valorIPTU) ? String(Math.round(parseFloat(form.valorIPTU) * 12 * 100) / 100) : ""); }} style={{ ...inputBase, width: "auto", padding: "2px 6px", marginLeft: 8, fontSize: 12 }}>
+          <option value="mes">por mês</option><option value="ano">por ano</option>
+        </select>
+      </label>
+      {iptuAno
+        ? <input type="number" value={iptuAnual} onChange={e => { setIptuAnual(e.target.value); const v = parseFloat(e.target.value); sf("valorIPTU", v > 0 ? String(Math.round(v / 12 * 100) / 100) : ""); }} placeholder="valor do ano" style={inputBase} />
+        : <input type="number" value={form.valorIPTU || ""} onChange={e => sf("valorIPTU", e.target.value)} style={inputBase} />}
+      {iptuAno && parseFloat(form.valorIPTU) > 0 && <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--text-soft)" }}>Fica no cadastro como {formatBRL(form.valorIPTU)}/mês</p>}
+    </div>
+  );
   // (Luis 12/12 23h) sim/não com a 3ª resposta: "Não informado" = a informação não existe (o atendente diz que vai verificar)
   const tri = (label, key) => (
     <label style={{ ...togStyle, gap: 6 }}>{label}
@@ -1242,24 +1257,30 @@ export default function Form() {
             {parseFloat(form.valorNaMao) > 0 && <p style={{ margin: "0", fontSize: 13, color: "var(--primary)" }}>Mínimo com comissão: {formatBRL(form._agio ? Math.ceil(((parseFloat(form.valorNaMao) + 0.05 * (parseFloat(form.agioSaldoDevedor) || 0)) / 0.95) / 1000) * 1000 : Math.ceil((parseFloat(form.valorNaMao) / 0.95) / 1000) * 1000)}</p>}
           </div>
         )}
-        {isVenda && (
+        {isVenda && (<>
           <div style={grid2}>
             {inp("Preço de venda (R$)", "preco", { type: "number", ph: "Ex: 350000" })}
             {inp("Valor de avaliação (R$)", "valorAvaliacao", { type: "number" })}
             {inp("Valor de entrada (R$)", "valorEntrada", { type: "number" })}
-            {inp("IPTU (R$)", "valorIPTU", { type: "number" })}
+            {inpIPTU()}
             {temCondominio && inp("Valor do condomínio (R$)", "valorCondominio", { type: "number" })}
           </div>
-        )}
+          <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "-6px 0 10px" }}>
+            {tog("IPTU isento", "iptuIsento")}
+            {temCondominio && tog("Condomínio isento", "condominioIsento")}
+          </div>
+        </>)}
         {isLocacao && (<>
           <div style={grid2}>
             {inp("Aluguel (R$)", "valorAluguel", { type: "number" })}
             {inp("Condomínio (R$)", "valorCondominio", { type: "number" })}
-            {inp("IPTU (R$)", "valorIPTU", { type: "number" })}
+            {inpIPTU()}
           </div>
           <div style={{ display: "flex", gap: 18, flexWrap: "wrap", margin: "2px 0 6px" }}>
             {tri("Condomínio incluso no aluguel", "condominioIncluso")}
             {tri("IPTU incluso no aluguel", "iptuIncluso")}
+            {tog("Condomínio isento", "condominioIsento")}
+            {tog("IPTU isento", "iptuIsento")}
           </div>
           {(form.condominioIncluso || form.iptuIncluso) && (
             <p style={{ margin: "0 0 6px", fontSize: 12.5, color: "var(--text-soft)" }}>
