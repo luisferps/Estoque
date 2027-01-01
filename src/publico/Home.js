@@ -31,13 +31,15 @@ const FAIXAS_FMT = (n) => n >= 1000000 ? `${(n / 1000000).toLocaleString("pt-BR"
 const FAIXAS_VENDA = [0, 200000, 350000, 500000, 750000, 1000000, 1500000, 2500000];
 const FAIXAS_LOCACAO = [0, 1500, 2500, 4000, 6000, 10000];
 
-function precoDoImovel(im) {
-  if (im.transacao === "Locação") return parseFloat(im.valorFinal || im.valorAluguel) || 0;
+// (PEND-117) "Venda e Locação" no modo Locação vale pelo aluguel
+const ehLocNoModo = (im, modo) => im.transacao === "Locação" || (modo === "Locação" && im.transacao === "Venda e Locação");
+function precoDoImovel(im, modo) {
+  if (ehLocNoModo(im, modo)) return parseFloat(im.valorFinal || im.valorAluguel) || 0;
   return parseFloat(im.preco) || 0;
 }
 
 // ─── Card de imóvel (estilo Apple: foto grande, cantos arredondados, hover suave) ───
-function CardImovel({ im, onClick, onWhats, onShare, shareOpen, onCopiar, copiado }) {
+function CardImovel({ im, modo, onClick, onWhats, onShare, shareOpen, onCopiar, copiado }) {
   const codigo = (im.codigo == null ? "" : String(im.codigo)).trim().toUpperCase();
   const local = [im.bairro, im.cidade].filter(Boolean).join(", ");
   const tituloRaw = String(im.titulo == null ? "" : im.titulo).trim();
@@ -50,7 +52,7 @@ function CardImovel({ im, onClick, onWhats, onShare, shareOpen, onCopiar, copiad
   const va = parseInt(im.garagens) || 0;
   const foto = im.fotos?.[0];
   const fotoThumb = fotoThumbUrl(foto, 640, 480);
-  const ehLoc = im.transacao === "Locação";
+  const ehLoc = ehLocNoModo(im, modo);
   const preco = ehLoc ? (im.valorFinal || im.valorAluguel) : im.preco;
   const mapsLink = linkLocalizacao(im);
   const link = `${window.location.origin}/imovel/${im.id}`;
@@ -135,14 +137,14 @@ export default function Home() {
       if (qq && !(semAcento(im.titulo).includes(qq) || semAcento(im.descricao).includes(qq) || semAcento(im.cidade).includes(qq) || semAcento(im.bairro).includes(qq))) return false;
       if (tipo !== "Todos" && im.tipo !== tipo) return false;
       if (vMin > 0 || vMax > 0) {
-        const p = precoDoImovel(im);
+        const p = precoDoImovel(im, transacao);
         if (vMin > 0 && p && p < vMin) return false;
         if (vMax > 0 && p > vMax) return false;
       }
       return true;
     });
     return ordenarImoveis(base, ordem);
-  }, [noModo, search, tipo, valorMin, valorMax, ordem]);
+  }, [noModo, search, tipo, valorMin, valorMax, ordem, transacao]);
 
   const contagemPorTipo = useMemo(() => {
     const ct = {};
@@ -361,7 +363,7 @@ export default function Home() {
         <div className="a-grid">
           {filtered.map((im, i) => (
             <div key={im.id} className="reveal" style={{ transitionDelay: `${Math.min((i % 6) * 70, 350)}ms` }}>
-              <CardImovel im={im} onClick={() => navigate(`/imovel/${im.id}`)}
+              <CardImovel im={im} modo={transacao} onClick={() => navigate(`/imovel/${im.id}`)}
                 onShare={() => setShareOpenId(shareOpenId === im.id ? null : im.id)}
                 shareOpen={shareOpenId === im.id}
                 onCopiar={() => copiarDescricao(im)}

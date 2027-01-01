@@ -160,7 +160,7 @@ export default function ImovelPublico() {
   }
 
   const isLot = isLote(im);
-  const isLoc = isLocacao(im);
+  const isLoc = isLocacao(im) || im.transacao === "Venda e Locação"; // (PEND-117) mostra o preço de venda e o aluguel
   const isVen = isVenda(im);
   const mensagemWa = `Olá! Tenho interesse no imóvel: ${im.titulo}\n${window.location.href}`;
   const linkWa = `https://wa.me/${EMPRESA.whatsapp}?text=${encodeURIComponent(mensagemWa)}`;

@@ -562,7 +562,7 @@ export async function geocodificarEndereco({ endereco, bairro, cidade, estado, c
 // ─── Match de transação ───
 export function matchTransacao(im, filtro) {
   if (filtro === "Todos") return true;
-  if (im.transacao === "Venda e Locação") return filtro === "Venda";
+  if (im.transacao === "Venda e Locação") return filtro === "Venda" || filtro === "Locação"; // (Luis 23/12, PEND-117) aparece nas duas
   return im.transacao === filtro;
 }
 
